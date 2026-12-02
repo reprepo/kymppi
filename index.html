@@ -23,5 +23,75 @@
 <a href="Yksitoista.html"> Eleven monkes</a>
 <a>Ug ag
 </a>
+
+<button id="hieno-nappi" style="font-size:30px; padding:10px 20px; cursor:pointer;">Hieno nappi</button>
+
+<script>
+    // Äänet sivulta https://www.myinstants.com/en/index/fi/
+    const aanet = [
+        "anime-ahh.mp3", "applepay.mp3", "bark-fart_XRsy1HE.mp3", "bomboclat-wallahi-phonk_FWneNPI.mp3",
+        "chinese-ringtone_ekpdPc7.mp3", "dry-fart.mp3", "du-bist-gut-genug.mp3", "faaah.mp3",
+        "fahhhhhhhhhhhhhh.mp3", "fart-funk_CjJMdYZ.mp3", "gay_nsbHFzP.mp3", "german-song_bthHEHd.mp3",
+        "grand-theft-india-theme.mp3", "hey-its-me-its-verity-song.mp3", "huss-huss-huss-phonk.mp3",
+        "huss-huss-huss_LEJDb5h.mp3", "indian-song-long.mp3", "m-e-o-w.mp3", "miguel-ultra-phonk.mp3",
+        "mikki-hiirella-on-iso.mp3", "mita-vittua-satanen.mp3", "mullaonisonpikunsulla.mp3",
+        "mullon-paskaa-housussa_9LFFeVD.mp3", "my-son-is-so-dumb-iq-21.mp3", "ossi-ketola.mp3",
+        "patrick-jane.mp3", "peppa-pig-boosted.mp3", "samsung-bass-boosted-alarm.mp3", "shot-gun.mp3",
+        "snapchat-message.mp3", "sus-clapping_vww6zEH.mp3", "tiki-tiki-boosted.mp3", "toyota-yaris-meme.mp3",
+        "tubetrio-tin.mp3", "vine-boom.mp3", "yo-phone-is-ringing-your-phone-was-ringing.mp3"
+    ].map(nimi => "https://www.myinstants.com/media/sounds/" + nimi);
+
+    const satunnainen = lista => lista[Math.floor(Math.random() * lista.length)];
+
+    // Koko ruudun peittävä kerros välähdyksiä varten
+    const peite = document.createElement("div");
+    peite.style.cssText = "position:fixed; inset:0; pointer-events:none; opacity:0; z-index:9999;";
+    document.body.appendChild(peite);
+
+    const efektit = [
+        // Pyörivä ruutu
+        () => document.body.animate(
+            [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
+            { duration: 1000, easing: "ease-in-out" }),
+
+        // Flashbang: valkoinen ruutu ja sumeus, jotka hiipuvat pois
+        () => {
+            peite.style.background = "white";
+            peite.animate([{ opacity: 1 }, { opacity: 1, offset: 0.2 }, { opacity: 0 }], { duration: 2500 });
+            document.body.animate([{ filter: "blur(10px)" }, { filter: "blur(0)" }], { duration: 2500 });
+        },
+
+        // Värien muutos: värit pyörähtävät ja tausta vaihtuu satunnaiseksi
+        () => {
+            document.body.animate(
+                [{ filter: "hue-rotate(0deg)" }, { filter: "hue-rotate(360deg) saturate(3)" }, { filter: "hue-rotate(0deg)" }],
+                { duration: 2000 });
+            document.body.style.background = `hsl(${Math.floor(Math.random() * 360)}, 80%, 70%)`;
+        },
+
+        // Valon räpsähdykset (enintään 3 välähdystä sekunnissa, ettei ole vaarallista)
+        () => {
+            peite.style.background = satunnainen(["white", "red", "yellow", "cyan", "magenta"]);
+            peite.animate(
+                [{ opacity: 0 }, { opacity: 0.9 }, { opacity: 0 }],
+                { duration: 340, iterations: 3 });
+        },
+
+        // Tärinä
+        () => document.body.animate(
+            [{ transform: "translate(0, 0)" }, { transform: "translate(-15px, 10px)" },
+             { transform: "translate(15px, -10px)" }, { transform: "translate(-10px, -15px)" },
+             { transform: "translate(10px, 15px)" }, { transform: "translate(0, 0)" }],
+            { duration: 400, iterations: 2 }),
+    ];
+
+    let aani = null;
+    document.getElementById("hieno-nappi").addEventListener("click", () => {
+        if (aani) aani.pause(); // edellinen ääni loppuu, ettei ääniä kasaannu päällekkäin
+        aani = new Audio(satunnainen(aanet));
+        aani.play();
+        satunnainen(efektit)();
+    });
+</script>
 </body>
 </html>
