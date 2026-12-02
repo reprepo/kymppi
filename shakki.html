@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shakki</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        [hidden] { display: none !important; }
+
+        body {
+            max-width: 1150px;
+            margin: 0 auto;
+        }
+        body > h1 { margin: 20px auto 30px; }
+
+        select, input[type="text"] {
+            font-family: "VT323", "Courier New", monospace;
+            font-size: 24px;
+            background: #140505;
+            color: var(--kerma);
+            border: 2px solid var(--tumma-punainen);
+            border-radius: 4px;
+            padding: 4px 8px;
+        }
+        select:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: var(--punainen);
+            box-shadow: 0 0 10px rgba(255, 33, 33, 0.6);
+        }
+        button:not([class]) { font-size: 22px; padding: 6px 14px; cursor: pointer; }
+        button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* ---------- Valikko ---------- */
+
+        #valikko {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        .tila-kortti {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 20px;
+            background: rgba(20, 5, 5, 0.85);
+            border: 2px solid var(--tumma-punainen);
+            border-radius: 6px;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.15), inset 0 0 30px rgba(0, 0, 0, 0.6);
+        }
+        .tila-kortti h2 { margin: 0; }
+        .tila-kortti .ikoni { font-size: 54px; line-height: 1; filter: drop-shadow(0 0 8px var(--punainen)); }
+        .tila-kortti label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .tila-kortti > button:not([class]) { font-size: 28px; margin-top: auto; }
+        .selite { font-size: 22px; margin: 0; color: #c9b9a2; }
+        .virhe { color: #ff6b6b; }
+        #liity-lomake { display: flex; gap: 10px; }
+        #liity-koodi { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: 0.2em; }
+        #kutsu {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 12px;
+            border: 1px dashed var(--punainen);
+        }
+        #kutsu-koodi {
+            font-size: 48px;
+            letter-spacing: 0.3em;
+            color: var(--punainen);
+            text-shadow: 0 0 12px var(--punainen);
+            text-align: center;
+        }
+        .tila-kortti hr { width: 100%; border: 0; border-top: 1px solid var(--tumma-punainen); }
+
+        /* ---------- Pelinäkymä ---------- */
+
+        #peli {
+            --lauta: min(92vw, 62vh, 600px);
+            display: grid;
+            grid-template-columns: var(--lauta) minmax(260px, 1fr);
+            gap: 28px;
+            align-items: start;
+        }
+        @media (max-width: 900px) {
+            #peli { grid-template-columns: 1fr; justify-items: center; }
+            #sivupaneeli { width: 100%; max-width: var(--lauta); }
+            body > h1 { font-size: 44px; }
+        }
+
+        #lauta-alue { width: var(--lauta); }
+
+        .pelaaja {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 4px;
+            font-size: 28px;
+        }
+        .pelaaja .nimi::before {
+            content: "";
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            margin-right: 10px;
+            border-radius: 50%;
+            vertical-align: middle;
+        }
+        .pelaaja[data-vari="w"] .nimi::before { background: var(--kerma); }
+        .pelaaja[data-vari="b"] .nimi::before { background: #111; border: 2px solid var(--punainen); }
+        .kello {
+            min-width: 110px;
+            padding: 2px 12px;
+            text-align: right;
+            font-size: 34px;
+            background: #0c0304;
+            border: 2px solid #3a0c0c;
+            border-radius: 4px;
+            color: #8a7a68;
+        }
+        .kello.kay {
+            color: var(--kerma);
+            border-color: var(--punainen);
+            box-shadow: 0 0 14px rgba(255, 33, 33, 0.6);
+        }
+        .kello.vahissa { color: var(--punainen); text-shadow: 0 0 8px var(--punainen); }
+
+        #lauta-kehys {
+            position: relative;
+            width: var(--lauta);
+            height: var(--lauta);
+            border: 3px solid var(--punainen);
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.6), 0 0 60px rgba(150, 0, 0, 0.4);
+            box-sizing: content-box;
+        }
+        #lauta {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .ruutu {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .ruutu.vaalea { background: #7d5247; }
+        .ruutu.tumma { background: #2b0d11; }
+        .ruutu.viimeinen::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 170, 40, 0.28);
+        }
+        .ruutu.valittu::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 33, 33, 0.45);
+            box-shadow: inset 0 0 12px var(--punainen);
+        }
+        .ruutu.kohde::after {
+            content: "";
+            position: absolute;
+            width: 28%;
+            height: 28%;
+            border-radius: 50%;
+            background: rgba(255, 33, 33, 0.65);
+            box-shadow: 0 0 10px var(--punainen);
+            pointer-events: none;
+        }
+        .ruutu.lyonti::after {
+            content: "";
+            position: absolute;
+            inset: 4%;
+            border-radius: 50%;
+            border: 5px solid rgba(255, 33, 33, 0.75);
+            pointer-events: none;
+        }
+        .ruutu.shakki {
+            background: radial-gradient(circle, #ff2121 0%, #a00 45%, transparent 75%), #2b0d11;
+            animation: shakki-syke 1s ease-in-out infinite alternate;
+        }
+        @keyframes shakki-syke { to { filter: brightness(1.4); } }
+
+        .koord {
+            position: absolute;
+            font-size: calc(var(--lauta) / 36);
+            line-height: 1;
+            opacity: 0.75;
+            pointer-events: none;
+        }
+        .koord.rivi { top: 3px; left: 4px; }
+        .koord.linja { bottom: 3px; right: 4px; }
+        .vaalea .koord { color: #2b0d11; }
+        .tumma .koord { color: #b07a6c; }
+
+        .nappula {
+            position: relative;
+            z-index: 1;
+            font-family: "Segoe UI Symbol", "DejaVu Sans", "Noto Sans Symbols 2", "Arial Unicode MS", serif;
+            font-size: calc(var(--lauta) / 8 * 0.78);
+            line-height: 1;
+            pointer-events: none;
+        }
+        .nappula.valkea {
+            color: #f3e8d6;
+            text-shadow:
+                -1px -1px 0 #1a0505, 1px -1px 0 #1a0505, -1px 1px 0 #1a0505, 1px 1px 0 #1a0505,
+                0 3px 6px rgba(0, 0, 0, 0.7);
+        }
+        .nappula.musta {
+            color: #0d0204;
+            text-shadow:
+                -1px -1px 0 #ff3b3b, 1px -1px 0 #ff3b3b, -1px 1px 0 #ff3b3b, 1px 1px 0 #ff3b3b,
+                0 0 10px rgba(255, 33, 33, 0.8);
+        }
+        .nappula.haamu {
+            position: fixed;
+            z-index: 5000;
+            transform: translate(-50%, -50%) scale(1.15);
+            display: none;
+        }
+
+        /* Ylennyksen valinta laudan päällä */
+        #ylennys {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.7);
+        }
+        #ylennys button {
+            width: calc(var(--lauta) / 6);
+            height: calc(var(--lauta) / 6);
+            background: #2b0d11;
+            border: 2px solid var(--punainen);
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 0 14px rgba(255, 33, 33, 0.6);
+        }
+        #ylennys button:hover { background: #5a1a20; }
+        #ylennys .nappula { pointer-events: none; }
+
+        /* ---------- Sivupaneeli ---------- */
+
+        #sivupaneeli {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        #tilarivi {
+            margin: 0;
+            min-height: 1.2em;
+            font-size: 32px;
+            color: var(--kerma);
+        }
+        #tilarivi.loppu {
+            color: var(--punainen);
+            text-shadow: 0 0 10px var(--punainen);
+        }
+        #toiminnot { display: flex; flex-wrap: wrap; gap: 8px; }
+        .ilmoitus {
+            padding: 10px;
+            border: 1px dashed var(--punainen);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .laatikko {
+            background: rgba(20, 5, 5, 0.85);
+            border: 2px solid var(--tumma-punainen);
+            border-radius: 6px;
+        }
+        #siirrot {
+            display: grid;
+            grid-template-columns: 3em 1fr 1fr;
+            align-content: start;
+            height: 220px;
+            overflow-y: auto;
+            padding: 6px 10px;
+        }
+        #siirrot span { padding: 1px 4px; }
+        #siirrot .nro { color: #8a7a68; }
+        #siirrot .uusin { color: black; background: var(--punainen); }
+
+        #chat { display: flex; flex-direction: column; }
+        #viestit {
+            height: 180px;
+            overflow-y: auto;
+            padding: 6px 10px;
+            font-size: 22px;
+            overflow-wrap: anywhere;
+        }
+        #viestit .kuka { color: var(--punainen); }
+        #viestit .oma .kuka { color: #ffb347; }
+        #viestit .jarjestelma { color: #8a7a68; font-style: italic; }
+        #chat-lomake { display: flex; gap: 8px; padding: 8px; border-top: 1px solid var(--tumma-punainen); }
+        #chat-teksti { flex: 1; min-width: 0; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .ruutu.shakki { animation: none; }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html">pääsivulle</a>
+    <h1>Shakki</h1>
+
+    <!-- Pelitavan valinta -->
+    <section id="valikko">
+        <div class="tila-kortti">
+            <span class="ikoni">👥</span>
+            <h2>Kaksinpeli</h2>
+            <p class="selite">Kaksi pelaajaa samalla koneella vuorotellen.</p>
+            <label>Aika <select id="kaksin-aika" class="aika-valinta"></select></label>
+            <button id="aloita-kaksin">Pelaa</button>
+        </div>
+
+        <div class="tila-kortti">
+            <span class="ikoni">🤖</span>
+            <h2>Bottia vastaan</h2>
+            <label>Taso
+                <select id="botti-taso">
+                    <option value="helppo">Helppo</option>
+                    <option value="keski" selected>Keskitaso</option>
+                    <option value="vaikea">Vaikea</option>
+                </select>
+            </label>
+            <label>Väri <select id="botti-vari" class="vari-valinta"></select></label>
+            <label>Aika <select id="botti-aika" class="aika-valinta"></select></label>
+            <button id="aloita-botti">Pelaa</button>
+        </div>
+
+        <div class="tila-kortti">
+            <span class="ikoni">🌐</span>
+            <h2>Online</h2>
+            <label>Väri <select id="online-vari" class="vari-valinta"></select></label>
+            <label>Aika <select id="online-aika" class="aika-valinta"></select></label>
+            <button id="luo-peli">Luo peli</button>
+            <div id="kutsu" hidden>
+                <span class="selite">Anna tämä koodi kaverille:</span>
+                <strong id="kutsu-koodi"></strong>
+                <button id="kopioi-linkki">Kopioi kutsulinkki</button>
+                <span class="selite">Odotetaan vastustajaa…</span>
+                <button id="peru-kutsu">Peru</button>
+            </div>
+            <hr>
+            <span class="selite">Tai liity kaverin peliin koodilla:</span>
+            <form id="liity-lomake">
+                <input type="text" id="liity-koodi" maxlength="6" placeholder="KOODI" autocomplete="off" spellcheck="false">
+                <button>Liity</button>
+            </form>
+            <p id="online-viesti" class="selite" aria-live="polite"></p>
+        </div>
+    </section>
+
+    <!-- Itse peli -->
+    <section id="peli" hidden>
+        <div id="lauta-alue">
+            <div class="pelaaja" id="pelaaja-yla"><span class="nimi"></span><span class="kello"></span></div>
+            <div id="lauta-kehys">
+                <div id="lauta"></div>
+                <div id="ylennys" hidden></div>
+            </div>
+            <div class="pelaaja" id="pelaaja-ala"><span class="nimi"></span><span class="kello"></span></div>
+        </div>
+
+        <aside id="sivupaneeli">
+            <p id="tilarivi" aria-live="polite"></p>
+
+            <div id="tasuritarjous" class="ilmoitus" hidden>
+                Vastustaja tarjoaa tasapeliä.
+                <button id="hyvaksy-tasuri">Hyväksy</button>
+                <button id="hylkaa-tasuri">Hylkää</button>
+            </div>
+
+            <div id="toiminnot">
+                <button id="uusi-peli" hidden>Uusi peli</button>
+                <button id="kaanna" title="Käännä lauta">⟲ Käännä</button>
+                <button id="peru">↶ Peru</button>
+                <button id="tarjoa-tasuri">½ Tasapeli</button>
+                <button id="luovuta">⚑ Luovuta</button>
+                <button id="aanet"></button>
+                <button id="valikkoon">☰ Valikko</button>
+            </div>
+
+            <div id="siirrot" class="laatikko" aria-label="Siirrot"></div>
+
+            <div id="chat" class="laatikko" hidden>
+                <div id="viestit" aria-live="polite"></div>
+                <form id="chat-lomake">
+                    <input type="text" id="chat-teksti" maxlength="300" placeholder="Kirjoita viesti…" autocomplete="off">
+                    <button>Lähetä</button>
+                </form>
+            </div>
+        </aside>
+    </section>
+
+    <!-- PeerJS yhdistää selaimet suoraan toisiinsa online-peliä varten -->
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+    <script src="shakki-saannot.js" defer></script>
+    <script src="shakki-botti.js" defer></script>
+    <script src="shakki.js" defer></script>
+</body>
+</html>

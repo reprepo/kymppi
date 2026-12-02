@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Library</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Konsolivälilehdet */
+        #konsolit {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .valilehti {
+            font-family: "VT323", "Courier New", monospace;
+            font-size: 26px;
+            letter-spacing: 0.05em;
+            padding: 6px 18px;
+            background: rgba(20, 5, 5, 0.85);
+            color: #efe3cf;
+            border: 2px solid #5a0f0f;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .valilehti:hover { border-color: #ff2121; }
+        .valilehti[aria-selected="true"] {
+            background: #ff2121;
+            border-color: #ff2121;
+            color: black;
+            box-shadow: 0 0 18px rgba(255, 33, 33, 0.7);
+        }
+        #ohje {
+            font-size: 24px;
+            color: #ff6b6b;
+            max-width: 1000px;
+        }
+
+        #kirjasto {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 24px;
+            max-width: 1000px;
+        }
+        .kortti {
+            width: 100%;
+            background: rgba(20, 5, 5, 0.85);
+            border: 2px solid #5a0f0f;
+            border-radius: 6px;
+            padding: 12px;
+            color: #efe3cf;
+            cursor: pointer;
+            text-align: center;
+            font-family: "VT323", "Courier New", monospace;
+            font-size: 24px;
+            transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+        }
+        .kortti:hover {
+            transform: translateY(-4px) scale(1.03);
+            border-color: #ff2121;
+            box-shadow: 0 0 24px rgba(255, 33, 33, 0.6);
+        }
+        .kortti img,
+        .kortti .kansi-puuttuu {
+            width: 100%;
+            height: 280px;
+            object-fit: contain;
+            display: block;
+            margin-bottom: 8px;
+        }
+        /* Jos kansikuvaa ei löydy, näytetään konsolin nimi isolla */
+        .kortti .kansi-puuttuu {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "Libre Baskerville", Georgia, serif;
+            font-size: 40px;
+            color: #120404;
+            -webkit-text-stroke: 1px #ff2121;
+            text-shadow: 0 0 12px rgba(255, 33, 33, 0.8);
+            border: 1px dashed #5a0f0f;
+        }
+        .kortti .tila {
+            display: block;
+            font-size: 20px;
+            color: #ff6b6b;
+            margin-top: 4px;
+        }
+        .oma-rom {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 340px;
+            height: 100%;
+            font-size: 60px;
+        }
+        .pikkulinkit {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+        .vaihda {
+            background: none;
+            border: none;
+            color: #ff2121;
+            cursor: pointer;
+            font-family: "VT323", "Courier New", monospace;
+            font-size: 20px;
+            text-decoration: underline;
+        }
+
+        #pelinakyma { display: none; }
+        #peli {
+            width: 100%;
+            max-width: 1024px;
+            aspect-ratio: 4 / 3;
+        }
+        #takaisin {
+            font-size: 20px;
+            padding: 8px 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html">pääsivulle</a>
+    <h1>Library</h1>
+
+    <div id="valikko">
+        <div id="konsolit" role="tablist"></div>
+        <p id="ohje"></p>
+        <div id="kirjasto"></div>
+        <!-- Piilotettu tiedostonvalitsin, joka avataan korttia klikatessa -->
+        <input type="file" id="tiedosto" hidden>
+    </div>
+
+    <div id="pelinakyma">
+        <button id="takaisin">⬅ Takaisin libraryyn</button>
+        <div id="peli"></div>
+    </div>
+
+    <script>
+        // ROMit eivät ole tässä repossa: käyttäjä valitsee ne omalta koneeltaan.
+        // Homebrew-pelit ladataan suoraan retrobrews-projektin GitHubista.
+        const KANSIKUVAT = "https://raw.githubusercontent.com/libretro-thumbnails/";
+        const RETROBREWS = "https://raw.githubusercontent.com/retrobrews/";
+
+        // --- Konsolit (EmulatorJS:n ydin + hyväksytyt tiedostot + kansikuvakansio) ---
+        const konsolit = [
+            { id: "snes", nimi: "SNES", core: "snes", paatteet: ".sfc,.smc,.zip",
+              kansio: "Nintendo_-_Super_Nintendo_Entertainment_System" },
+            { id: "nes", nimi: "NES", core: "nes", paatteet: ".nes,.zip",
+              kansio: "Nintendo_-_Nintendo_Entertainment_System" },
+            { id: "n64", nimi: "N64", core: "n64", paatteet: ".n64,.z64,.v64,.zip",
+              kansio: "Nintendo_-_Nintendo_64" },
+            { id: "ps1", nimi: "PS1", core: "psx", paatteet: ".chd,.pbp,.bin,.iso,.img,.m3u,.zip,.7z",
+              kansio: "Sony_-_PlayStation",
+              vinkki: "PS1-pelit toimivat parhaiten .chd- tai .pbp-muodossa (tai zipinä, jossa on .cue + .bin)." },
+            { id: "gb", nimi: "Game Boy", core: "gb", paatteet: ".gb,.gbc,.zip",
+              kansio: "Nintendo_-_Game_Boy",
+              vinkki: "Toimii myös Game Boy Color -peleillä (.gbc)." },
+            { id: "gba", nimi: "GBA", core: "gba", paatteet: ".gba,.zip",
+              kansio: "Nintendo_-_Game_Boy_Advance" },
+            { id: "nds", nimi: "NDS", core: "nds", paatteet: ".nds,.zip",
+              kansio: "Nintendo_-_Nintendo_DS",
+              vinkki: "Kosketusnäyttöä käytetään hiirellä." },
+        ];
+        const konsoli = id => konsolit.find(k => k.id === id);
+
+        // Valmiit pelit, joille on kansikuva ja oma paikka (ROM valitaan itse)
+        const valmiitPelit = [
+            { id: "zelda-alttp", konsoli: "snes", nimi: "The Legend of Zelda: A Link to the Past",
+              tiedosto: "Legend of Zelda, The - A Link to the Past (USA).sfc" },
+            { id: "super-metroid", konsoli: "snes", nimi: "Super Metroid",
+              tiedosto: "Super Metroid (Japan, USA) (En,Ja).sfc" },
+        ];
+
+        // Ilmaiset harrastajapelit retrobrews-projektista
+        const homebrew = [
+            { nimi: "Nova the Squirrel", tekija: "NovaSquirrel", konsoli: "nes", polku: "nes-games/master/novathesquirrel", rom: ".nes" },
+            { nimi: "Super Tilt Bro.", tekija: "Sylvain Gadrat", konsoli: "nes", polku: "nes-games/master/super-tilt-bro", rom: ".nes" },
+            { nimi: "Thwaite", tekija: "Damian Yerrick", konsoli: "nes", polku: "nes-games/master/thwaite", rom: ".nes" },
+            { nimi: "Super Boss Gaiden", tekija: "Chrono Moogle & Dieter von Laser", konsoli: "snes", polku: "snes-games/master/superbossgaiden", rom: ".sfc" },
+            { nimi: "Astrohawk", tekija: "Paul Lay", konsoli: "snes", polku: "snes-games/master/astrohawk", rom: ".smc" },
+            { nimi: "µCity", tekija: "Antonio Niño Díaz", konsoli: "gb", polku: "gbc-games/master/ucity", rom: ".gbc" },
+            { nimi: "Geometrix", tekija: "Antonio Niño Díaz", konsoli: "gb", polku: "gbc-games/master/geometrix", rom: ".gbc" },
+            { nimi: "Anguna", tekija: "Nathan Tolbert", konsoli: "gba", polku: "gba-games/master/anguna", rom: ".gba" },
+            { nimi: "Goodboy Advance", tekija: "Exelotl", konsoli: "gba", polku: "gba-games/master/goodboyadvance", rom: ".gba" },
+            { nimi: "Waimanu", tekija: "Sverx", konsoli: "gba", polku: "gba-games/master/waimanu", rom: ".gba" },
+        ];
+
+        // --- Valittujen ROMien muistaminen selaimen IndexedDB:ssä (pysyy vain tällä koneella) ---
+        const avaaKanta = () => new Promise((ok, virhe) => {
+            const pyynto = indexedDB.open("kymppi-library", 1);
+            pyynto.onupgradeneeded = () => pyynto.result.createObjectStore("romit");
+            pyynto.onsuccess = () => ok(pyynto.result);
+            pyynto.onerror = () => virhe(pyynto.error);
+        });
+        const kanta = (tapa, toiminto) => avaaKanta().then(db => new Promise((ok, virhe) => {
+            const pyynto = toiminto(db.transaction("romit", tapa).objectStore("romit"));
+            pyynto.onsuccess = () => ok(pyynto.result);
+            pyynto.onerror = () => virhe(pyynto.error);
+        }));
+        const haeRom = id => kanta("readonly", s => s.get(id)).catch(() => undefined);
+        const tallennaRom = (id, tiedosto) => kanta("readwrite", s => s.put(tiedosto, id)).catch(() => {});
+        const poistaRom = id => kanta("readwrite", s => s.delete(id)).catch(() => {});
+        const kaikkiAvaimet = () => kanta("readonly", s => s.getAllKeys()).catch(() => []);
+
+        // Itse ladatut ROMit tallennetaan avaimella "oma:<konsoli>:<tiedostonimi>"
+        const omaAvain = (k, nimi) => `oma:${k.id}:${nimi}`;
+
+        // --- Tiedostonvalitsin ---
+        const valitsin = document.getElementById("tiedosto");
+        let valinnanJalkeen = null;
+        valitsin.addEventListener("change", () => {
+            const tiedosto = valitsin.files[0];
+            valitsin.value = "";
+            if (tiedosto && valinnanJalkeen) valinnanJalkeen(tiedosto);
+        });
+        const valitseTiedosto = (paatteet, jalkeen) => {
+            valitsin.accept = paatteet;
+            valinnanJalkeen = jalkeen;
+            valitsin.click();
+        };
+
+        // --- Emulaattori (EmulatorJS) ---
+        function kaynnista(rom, nimi, core) {
+            document.getElementById("valikko").style.display = "none";
+            document.getElementById("pelinakyma").style.display = "block";
+            document.title = nimi;
+
+            window.EJS_player = "#peli";
+            window.EJS_core = core;
+            window.EJS_gameUrl = rom;   // valittu File-olio tai verkko-osoite
+            window.EJS_gameName = nimi; // tallennukset nimetään pelin mukaan
+            window.EJS_color = "#ff2121";
+            window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+            window.EJS_startOnLoaded = true;
+
+            const skripti = document.createElement("script");
+            skripti.src = EJS_pathtodata + "loader.js";
+            document.body.appendChild(skripti);
+        }
+        // EmulatorJS:n voi käynnistää vain kerran sivulla, joten paluu valikkoon lataa sivun uudelleen.
+        document.getElementById("takaisin").addEventListener("click", () => location.reload());
+
+        // --- Kortit ---
+        const kirjasto = document.getElementById("kirjasto");
+        const ohje = document.getElementById("ohje");
+        const ilmanPaatetta = nimi => nimi.replace(/\.[^.]+$/, "");
+
+        // Kansikuva libretro-thumbnails-kokoelmasta tiedostonimen perusteella
+        function kansikuva(k, tiedostonimi) {
+            const kansio = k.id === "gb" && /\.gbc$/i.test(tiedostonimi) ? "Nintendo_-_Game_Boy_Color" : k.kansio;
+            const nimi = ilmanPaatetta(tiedostonimi).replace(/[&*\/:`<>?\\|"]/g, "_");
+            return KANSIKUVAT + kansio + "/master/Named_Boxarts/" + encodeURIComponent(nimi + ".png");
+        }
+
+        function teeKortti({ kuva, varateksti, nimi, tila }) {
+            const kehys = document.createElement("div");
+            const kortti = document.createElement("button");
+            kortti.className = "kortti";
+
+            const puuttuu = document.createElement("div");
+            puuttuu.className = "kansi-puuttuu";
+            puuttuu.textContent = varateksti;
+            if (kuva) {
+                const img = document.createElement("img");
+                img.src = kuva;
+                img.alt = nimi;
+                img.onerror = () => img.replaceWith(puuttuu);
+                kortti.appendChild(img);
+            } else {
+                kortti.appendChild(puuttuu);
+            }
+
+            const tilaRivi = document.createElement("span");
+            tilaRivi.className = "tila";
+            tilaRivi.textContent = tila;
+            kortti.append(nimi, tilaRivi);
+
+            const linkit = document.createElement("div");
+            linkit.className = "pikkulinkit";
+            kehys.append(kortti, linkit);
+            kirjasto.appendChild(kehys);
+            return { kortti, tila: tilaRivi, linkit };
+        }
+
+        function pikkulinkki(linkit, teksti, toiminto) {
+            const nappi = document.createElement("button");
+            nappi.className = "vaihda";
+            nappi.textContent = teksti;
+            nappi.addEventListener("click", toiminto);
+            linkit.appendChild(nappi);
+            return nappi;
+        }
+
+        // Välilehden vaihto keskeyttää edellisen piirron, ettei kortteja tule väärään paikkaan
+        let piirto = 0;
+
+        async function naytaKonsoli(k) {
+            const tama = ++piirto;
+            ohje.textContent = `Valitse ${k.nimi}-peli. Kun lataat oman ROM-tiedoston, selain muistaa sen tällä koneella. `
+                + (k.vinkki || "");
+
+            // Valmiit pelit (ROM valitaan ensimmäisellä kerralla)
+            for (const peli of valmiitPelit.filter(p => p.konsoli === k.id)) {
+                const { kortti, tila, linkit } = teeKortti({
+                    kuva: kansikuva(k, peli.tiedosto), varateksti: k.nimi,
+                    nimi: peli.nimi, tila: "Valitse ROM: " + peli.tiedosto,
+                });
+                const valitseJaPelaa = () => valitseTiedosto(k.paatteet, async tiedosto => {
+                    await tallennaRom(peli.id, tiedosto);
+                    kaynnista(tiedosto, peli.nimi, k.core);
+                });
+                const vaihda = pikkulinkki(linkit, "vaihda ROM-tiedosto", valitseJaPelaa);
+                vaihda.hidden = true;
+                haeRom(peli.id).then(rom => {
+                    if (rom) { tila.textContent = "▶ Pelaa"; vaihda.hidden = false; }
+                });
+                kortti.addEventListener("click", async () => {
+                    const rom = await haeRom(peli.id);
+                    if (rom) kaynnista(rom, peli.nimi, k.core);
+                    else valitseJaPelaa();
+                });
+            }
+
+            // Aiemmin itse ladatut ROMit
+            const avaimet = (await kaikkiAvaimet()).filter(a => String(a).startsWith(`oma:${k.id}:`));
+            if (tama !== piirto) return;
+            for (const avain of avaimet) {
+                const tiedostonimi = avain.slice(`oma:${k.id}:`.length);
+                const nimi = ilmanPaatetta(tiedostonimi);
+                const { kortti, linkit } = teeKortti({
+                    kuva: kansikuva(k, tiedostonimi), varateksti: k.nimi, nimi, tila: "▶ Pelaa",
+                });
+                kortti.addEventListener("click", async () => {
+                    const rom = await haeRom(avain);
+                    if (rom) kaynnista(rom, nimi, k.core);
+                });
+                pikkulinkki(linkit, "✕ poista", async () => {
+                    await poistaRom(avain);
+                    naytaOsio(k.id);
+                });
+            }
+
+            // Kortti mille tahansa muulle tämän konsolin pelille
+            const oma = document.createElement("button");
+            oma.className = "kortti oma-rom";
+            oma.innerHTML = `＋<span class="tila">Lataa oma ${k.nimi}-ROM</span>`;
+            oma.addEventListener("click", () => valitseTiedosto(k.paatteet, async tiedosto => {
+                await tallennaRom(omaAvain(k, tiedosto.name), tiedosto);
+                kaynnista(tiedosto, ilmanPaatetta(tiedosto.name), k.core);
+            }));
+            kirjasto.appendChild(oma);
+        }
+
+        function naytaHomebrew() {
+            ++piirto;
+            ohje.textContent = "Ilmaisia harrastajien tekemiä pelejä, jotka tekijät ovat antaneet jakaa retrobrews-projektissa. "
+                + "Pelit ladataan suoraan netistä, joten omaa ROMia ei tarvita.";
+            for (const peli of homebrew) {
+                const k = konsoli(peli.konsoli);
+                const { kortti, linkit } = teeKortti({
+                    kuva: RETROBREWS + peli.polku + ".png", varateksti: k.nimi,
+                    nimi: peli.nimi, tila: `${k.nimi} · ${peli.tekija}`,
+                });
+                kortti.addEventListener("click", () => kaynnista(RETROBREWS + peli.polku + peli.rom, peli.nimi, k.core));
+                const [repo, , tiedosto] = peli.polku.split("/");
+                pikkulinkki(linkit, "ℹ tietoa pelistä", () =>
+                    window.open(`https://github.com/retrobrews/${repo}/blob/master/${tiedosto}.txt`, "_blank", "noopener"));
+            }
+        }
+
+        // --- Välilehdet ---
+        const valilehdet = document.getElementById("konsolit");
+        const osiot = [...konsolit, { id: "homebrew", nimi: "★ Homebrew Games" }];
+
+        function naytaOsio(id) {
+            if (!osiot.some(o => o.id === id)) id = "snes";
+            for (const nappi of valilehdet.children) {
+                nappi.setAttribute("aria-selected", nappi.dataset.id === id);
+            }
+            history.replaceState(null, "", "#" + id);
+            kirjasto.replaceChildren();
+            if (id === "homebrew") naytaHomebrew();
+            else naytaKonsoli(konsoli(id));
+        }
+
+        for (const osio of osiot) {
+            const nappi = document.createElement("button");
+            nappi.className = "valilehti";
+            nappi.setAttribute("role", "tab");
+            nappi.dataset.id = osio.id;
+            nappi.textContent = osio.nimi;
+            nappi.addEventListener("click", () => naytaOsio(osio.id));
+            valilehdet.appendChild(nappi);
+        }
+
+        naytaOsio(location.hash.slice(1));
+    </script>
+</body>
+</html>

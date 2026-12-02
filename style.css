@@ -1,8 +1,208 @@
- h1 {
-                color:crimson;
-                font-weight:normal;
-                font-size: 67px;
-            }
-            p {
-                font-size:30px;
-            }
+/* =========================================================
+   80-luvun "Stranger Things" -teema kaikille sivuille
+   - hehkuva punainen otsikko
+   - välkkyvät jouluvalot ruudun yläreunassa
+   - leijailevat "Nurinkurisen maailman" itiöt
+   - VHS/CRT-juovat ja tumma vinjetti
+   ========================================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,700;1,400&family=VT323&display=swap");
+
+:root {
+    --punainen: #ff2121;
+    --tumma-punainen: #8a0b0b;
+    --kerma: #efe3cf;
+    --tausta: #07050a;
+}
+
+html {
+    background:
+        radial-gradient(ellipse 120% 60% at 50% 110%, rgba(140, 10, 20, 0.45), transparent 70%),
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(40, 30, 90, 0.35), transparent 70%),
+        var(--tausta);
+    background-attachment: fixed;
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    padding: 70px 24px 40px;
+    color: var(--kerma);
+    font-family: "VT323", "Courier New", monospace;
+    font-size: 24px;
+}
+
+::selection {
+    background: var(--punainen);
+    color: black;
+}
+
+/* ---------- Otsikot ---------- */
+
+h1 {
+    width: fit-content;
+    margin: 10px 0 30px;
+    padding: 6px 10px;
+    font-family: "Libre Baskerville", Georgia, serif;
+    font-weight: 700;
+    font-size: 67px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #120404;
+    -webkit-text-stroke: 2px var(--punainen);
+    text-shadow:
+        0 0 6px rgba(255, 33, 33, 0.9),
+        0 0 20px rgba(255, 0, 0, 0.7),
+        0 0 50px rgba(200, 0, 0, 0.6);
+    border-top: 3px solid var(--punainen);
+    border-bottom: 3px solid var(--punainen);
+    box-shadow:
+        0 -8px 14px -8px rgba(255, 0, 0, 0.9),
+        0 8px 14px -8px rgba(255, 0, 0, 0.9);
+    animation: neon 5s infinite;
+}
+
+h2 {
+    font-family: "Libre Baskerville", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 32px;
+    color: var(--kerma);
+    text-shadow: 0 0 10px rgba(255, 60, 60, 0.6);
+}
+
+p {
+    font-size: 30px;
+    line-height: 1.2;
+    text-shadow: 0 0 6px rgba(239, 227, 207, 0.35);
+}
+
+/* ---------- Linkit ja napit (vain ne, joilla ei ole omaa tyyliä) ---------- */
+
+a:not([class]) {
+    color: var(--punainen);
+    font-size: 28px;
+    text-decoration: none;
+    border-bottom: 1px dashed var(--tumma-punainen);
+    text-shadow: 0 0 8px rgba(255, 33, 33, 0.7);
+    transition: color 0.2s, text-shadow 0.2s;
+}
+a:not([class]):hover {
+    color: white;
+    text-shadow: 0 0 6px white, 0 0 18px var(--punainen), 0 0 36px var(--punainen);
+}
+
+button:not([class]) {
+    font-family: "VT323", "Courier New", monospace;
+    background: #140505;
+    color: var(--punainen);
+    border: 2px solid var(--punainen);
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-shadow: 0 0 8px var(--punainen);
+    box-shadow: 0 0 12px rgba(255, 0, 0, 0.5), inset 0 0 12px rgba(255, 0, 0, 0.3);
+    transition: background 0.2s, color 0.2s;
+}
+button:not([class]):hover {
+    background: var(--punainen);
+    color: black;
+    text-shadow: none;
+}
+
+/* ---------- Jouluvalot ruudun yläreunassa ---------- */
+
+/* Johto + punaiset, vihreät ja oranssit lamput */
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50px;
+    pointer-events: none;
+    z-index: 1000;
+    background-repeat: repeat-x;
+}
+body::before {
+    background-image:
+        radial-gradient(ellipse 6px 9px at 30px 30px, #fff 0 15%, #ff2a2a 35% 100%, rgba(255, 42, 42, 0.35) 130%, transparent 260%),
+        radial-gradient(ellipse 6px 9px at 150px 30px, #fff 0 15%, #3dff6e 35% 100%, rgba(61, 255, 110, 0.35) 130%, transparent 260%),
+        radial-gradient(ellipse 6px 9px at 270px 30px, #fff 0 15%, #ff7a1a 35% 100%, rgba(255, 122, 26, 0.35) 130%, transparent 260%),
+        radial-gradient(circle 3px at 30px 20px, #222 0 100%, transparent 101%),
+        radial-gradient(ellipse 30px 16px at 30px 2px, transparent 0 86%, #2b2b2b 88% 100%, transparent 102%);
+    background-size: 300px 50px, 300px 50px, 300px 50px, 60px 50px, 60px 50px;
+    animation: valot-a 3.7s infinite;
+}
+/* Keltaiset ja siniset lamput välkkyvät eri tahdissa */
+body::after {
+    background-image:
+        radial-gradient(ellipse 6px 9px at 90px 30px, #fff 0 15%, #ffd23f 35% 100%, rgba(255, 210, 63, 0.35) 130%, transparent 260%),
+        radial-gradient(ellipse 6px 9px at 210px 30px, #fff 0 15%, #3d8bff 35% 100%, rgba(61, 139, 255, 0.35) 130%, transparent 260%);
+    background-size: 300px 50px, 300px 50px;
+    animation: valot-b 2.9s infinite;
+}
+
+/* ---------- Leijuvat itiöt (Nurinkurinen maailma) ---------- */
+
+html::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background-image:
+        radial-gradient(circle 1.5px at 40px 60px, rgba(255, 255, 255, 0.7), transparent),
+        radial-gradient(circle 1.5px at 220px 180px, rgba(255, 200, 200, 0.6), transparent),
+        radial-gradient(circle 2px at 130px 400px, rgba(255, 255, 255, 0.5), transparent),
+        radial-gradient(circle 2.5px at 380px 260px, rgba(255, 180, 180, 0.4), transparent),
+        radial-gradient(circle 3px at 520px 600px, rgba(255, 255, 255, 0.3), transparent);
+    background-size: 300px 300px, 300px 300px, 500px 500px, 500px 500px, 700px 700px;
+    animation: itiot 40s linear infinite;
+}
+
+/* ---------- VHS-juovat ja vinjetti ---------- */
+
+html::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9998;
+    background:
+        repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.22) 3px 4px),
+        radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.75) 100%);
+    animation: kuvaputki 0.15s steps(2) infinite;
+}
+
+/* ---------- Animaatiot ---------- */
+
+@keyframes neon {
+    0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+    20%, 24%, 55% { opacity: 0.35; }
+}
+@keyframes valot-a {
+    0%, 40%, 46%, 100% { opacity: 1; }
+    42%, 44% { opacity: 0.15; }
+    70% { opacity: 0.8; }
+}
+@keyframes valot-b {
+    0%, 60%, 100% { opacity: 1; }
+    62%, 66% { opacity: 0.1; }
+    64% { opacity: 0.9; }
+    20% { opacity: 0.7; }
+}
+@keyframes itiot {
+    to {
+        background-position: 40px -300px, -40px -300px, 30px -500px, -30px -500px, 20px -700px;
+    }
+}
+@keyframes kuvaputki {
+    to { opacity: 0.85; }
+}
+
+/* Jos käyttäjä on pyytänyt vähemmän liikettä, välkkeet ja liikkeet pois */
+@media (prefers-reduced-motion: reduce) {
+    h1, body::before, body::after, html::before, html::after { animation: none !important; }
+}

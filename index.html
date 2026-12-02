@@ -1,11 +1,249 @@
 <!DOCTYPE html>
 <html>
     <head>
+        <meta charset="UTF-8">
         <link rel="stylesheet" href="style.css">
     </link>
     <style>
-        img{
-            height:150%;
+        /* Siisti ruudukko: otsikot ylhäällä, sitten kuvat ja teksti, linkit ja lopuksi napit */
+        body {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            grid-template-areas:
+                "otsikko    otsikko    otsikko    otsikko    otsikko    otsikko    otsikko    otsikko    otsikko    otsikko    otsikko    otsikko"
+                "alaotsikko alaotsikko alaotsikko alaotsikko alaotsikko alaotsikko alaotsikko alaotsikko alaotsikko alaotsikko alaotsikko alaotsikko"
+                "pollo      pollo      pollo      pollo      teksti     teksti     teksti     teksti     kala       kala       kala       kala"
+                "klikkeri   klikkeri   klikkeri   apinat     apinat     apinat     ugag       ugag       ugag       kapu       kapu       kapu"
+                "library    library    library    library    library    library    nappi      nappi      nappi      nappi      nappi      nappi"
+                "shakki     shakki     shakki     shakki     shakki     shakki     shakki     shakki     shakki     shakki     shakki     shakki";
+            row-gap: 40px;
+            column-gap: 24px;
+            max-width: 1100px;
+            margin: 0 auto;
+            place-items: center;
+        }
+        body > h1        { grid-area: otsikko; margin: 0; }
+        body > h2        { grid-area: alaotsikko; margin: -20px 0 0; }
+        #munavoi         { grid-area: teksti; margin: 0; text-align: center; }
+        #pollo           { grid-area: pollo; height: 240px; }
+        #kala            { grid-area: kala; max-width: 100%; height: 200px; }
+        #autoclicker     { grid-area: klikkeri; }
+        #apinat          { grid-area: apinat; }
+        #ugag            { grid-area: ugag; }
+        #kapu            { grid-area: kapu; }
+        .library-nappi   { grid-area: library; }
+        #hieno-nappi     { grid-area: nappi; }
+        .shakki-nappi    { grid-area: shakki; }
+
+        /* Kapealla ruudulla elementit rivitetään keskelle allekkain ja vierekkäin */
+        @media (max-width: 800px) {
+            body {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                align-items: center;
+                gap: 24px;
+            }
+            body > h1 { font-size: 44px; }
+            body > h2 { flex-basis: 100%; text-align: center; } /* h2 omalle rivilleen, jolloin h1 jää yksin ylimmäksi */
+        }
+
+        /* Hieno nappi libraryyn */
+        .library-nappi {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 18px;
+            margin: 20px;
+            padding: 18px 32px;
+            border-radius: 999px;
+            overflow: hidden;
+            text-decoration: none;
+            color: white;
+            font-family: "Arial Black", sans-serif;
+            background: linear-gradient(120deg, #4f2bd6, #c2185b, #ff8f00, #4f2bd6);
+            background-size: 300% 300%;
+            box-shadow: 0 6px 0 #2a1470, 0 0 25px rgba(194, 24, 91, 0.7);
+            animation: liukuva-vari 6s linear infinite, hehku 2s ease-in-out infinite alternate;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        /* Kiiltoraita, joka pyyhkäisee napin yli */
+        .library-nappi::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -75%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+            transform: skewX(-20deg);
+            animation: kiilto 3s ease-in-out infinite;
+        }
+        .library-nappi:hover {
+            transform: translateY(-4px) scale(1.06);
+            box-shadow: 0 10px 0 #2a1470, 0 0 45px rgba(255, 143, 0, 0.9);
+        }
+        .library-nappi:active {
+            transform: translateY(4px) scale(0.98);
+            box-shadow: 0 2px 0 #2a1470, 0 0 20px rgba(194, 24, 91, 0.7);
+        }
+        .library-nappi .ohjain {
+            font-size: 44px;
+            filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
+            transition: transform 0.3s;
+        }
+        .library-nappi:hover .ohjain {
+            transform: rotate(-15deg) scale(1.2);
+        }
+        .nappi-teksti {
+            display: flex;
+            flex-direction: column;
+            line-height: 1;
+        }
+        .nappi-otsikko {
+            font-size: 34px;
+            letter-spacing: 4px;
+            text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+        }
+        .nappi-ala {
+            font-size: 14px;
+            letter-spacing: 3px;
+            opacity: 0.85;
+            margin-top: 4px;
+        }
+        /* SNES-ohjaimen värikkäät A/B/X/Y-napit */
+        .snes-pallot {
+            display: grid;
+            grid-template-columns: repeat(2, 14px);
+            gap: 5px;
+            transform: rotate(45deg);
+        }
+        .snes-pallot i {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.3);
+        }
+        .snes-pallot i:nth-child(1) { background: #2e7dd7; }
+        .snes-pallot i:nth-child(2) { background: #2bb24c; }
+        .snes-pallot i:nth-child(3) { background: #f4c20d; }
+        .snes-pallot i:nth-child(4) { background: #db3236; }
+        .library-nappi:hover .snes-pallot i {
+            animation: pomppu 0.5s ease-in-out infinite alternate;
+        }
+        .library-nappi:hover .snes-pallot i:nth-child(2) { animation-delay: 0.1s; }
+        .library-nappi:hover .snes-pallot i:nth-child(3) { animation-delay: 0.2s; }
+        .library-nappi:hover .snes-pallot i:nth-child(4) { animation-delay: 0.3s; }
+
+        /* Shakkinappi: hehkuva neonkyltti */
+        .shakki-nappi {
+            display: inline-flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 30px;
+            text-decoration: none;
+            color: #efe3cf;
+            font-family: "Libre Baskerville", Georgia, serif;
+            font-size: 34px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            background: #140505;
+            border: 3px solid #ff2121;
+            border-radius: 6px;
+            box-shadow: 0 0 18px rgba(255, 33, 33, 0.7), inset 0 0 18px rgba(255, 33, 33, 0.35);
+            text-shadow: 0 0 10px #ff2121;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .shakki-nappi .ratsu {
+            font-size: 52px;
+            line-height: 1;
+            transition: transform 0.3s;
+        }
+        .shakki-nappi:hover {
+            transform: scale(1.06);
+            box-shadow: 0 0 40px rgba(255, 33, 33, 0.95), inset 0 0 24px rgba(255, 33, 33, 0.5);
+        }
+        .shakki-nappi:hover .ratsu { transform: rotate(-20deg) translateY(-4px); }
+
+        @keyframes liukuva-vari { to { background-position: 300% 0; } }
+        @keyframes hehku { to { filter: brightness(1.15); } }
+        @keyframes kiilto { 0%, 60% { left: -75%; } 100% { left: 130%; } }
+        @keyframes pomppu { to { transform: scale(1.35); } }
+
+        /* Hieno nappi tärisee jo valmiiksi, kun hiiri on sen päällä */
+        #hieno-nappi:hover {
+            animation: nappi-tarina 0.12s linear infinite;
+        }
+        #hieno-nappi:active {
+            scale: 0.9;
+        }
+        @keyframes nappi-tarina {
+            0%   { translate: 0 0;       rotate: 0deg; }
+            25%  { translate: -3px 2px;  rotate: -2deg; }
+            50%  { translate: 3px -2px;  rotate: 2deg; }
+            75%  { translate: -2px -3px; rotate: -1deg; }
+            100% { translate: 0 0;       rotate: 0deg; }
+        }
+
+        /* Epilepsiaturvallisuus-kytkin oikeassa alakulmassa.
+           Se lisätään <html>-elementtiin eikä <body>:yn, jotta se pysyy paikallaan efektien aikana. */
+        .turva-kytkin {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            z-index: 10003;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            background: rgba(10, 3, 3, 0.92);
+            border: 2px solid #3dff6e;
+            border-radius: 8px;
+            box-shadow: 0 0 14px rgba(61, 255, 110, 0.5);
+            color: #efe3cf;
+            font-family: "VT323", "Courier New", monospace;
+            font-size: 22px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .turva-kytkin input {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+        }
+        .turva-kytkin .liuku {
+            position: relative;
+            flex-shrink: 0;
+            width: 56px;
+            height: 28px;
+            border-radius: 14px;
+            background: #3dff6e;
+            transition: background 0.2s;
+        }
+        .turva-kytkin .liuku::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 31px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: white;
+            transition: left 0.2s;
+        }
+        .turva-kytkin input:not(:checked) ~ .liuku { background: #ff2121; }
+        .turva-kytkin input:not(:checked) ~ .liuku::after { left: 3px; }
+        .turva-kytkin input:focus-visible ~ .liuku { outline: 2px solid white; outline-offset: 3px; }
+        .turva-kytkin:has(input:not(:checked)) {
+            border-color: #ff2121;
+            box-shadow: 0 0 18px rgba(255, 33, 33, 0.8);
+        }
+
+        /* Jos käyttäjä on pyytänyt vähemmän liikettä, animaatiot pois */
+        @media (prefers-reduced-motion: reduce) {
+            #hieno-nappi:hover { animation: none; }
+            .library-nappi,.library-nappi::before, .library-nappi * { animation: none !important; }
         }
     </style>
 </head>
@@ -16,12 +254,26 @@
     Subscrib to mai Yutub chanel
 </h2>
 
-<p>Munavoi on hyvää</p>
-<img src="owl.png" alt="Pöllö">
-<img src="https://media1.tenor.com/m/wCrZqAL1cWMAAAAC/spinning-fish.gif" alt="Pyörivä kala">
-<a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1"> Free autoclicker </a>
-<a href="Yksitoista.html"> Eleven monkes</a>
-<a>Ug ag
+<p id="munavoi">Munavoi on hyvää</p>
+<img id="pollo" src="owl.png" alt="Pöllö">
+<img id="kala" src="https://media1.tenor.com/m/wCrZqAL1cWMAAAAC/spinning-fish.gif" alt="Pyörivä kala">
+<a id="autoclicker" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1"> Free autoclicker </a>
+<a id="apinat" href="Yksitoista.html"> Eleven monkes</a>
+<a href="library.html" class="library-nappi">
+    <span class="ohjain">🎮</span>
+    <span class="nappi-teksti">
+        <span class="nappi-otsikko">LIBRARY</span>
+        <span class="nappi-ala">SNES-pelit</span>
+    </span>
+    <span class="snes-pallot"><i></i><i></i><i></i><i></i></span>
+</a>
+<a id="ugag">Ug ag
+</a>
+<a id="kapu" href="https://korkaloilmari.github.io/kapu">Ilmari's Domain</a>
+
+<a href="shakki.html" class="shakki-nappi">
+    <span class="ratsu">&#9822;&#xFE0E;</span>
+    <span>Shakki</span>
 </a>
 
 <button id="hieno-nappi" style="font-size:30px; padding:10px 20px; cursor:pointer;">Hieno nappi</button>
@@ -38,59 +290,663 @@
         "mullon-paskaa-housussa_9LFFeVD.mp3", "my-son-is-so-dumb-iq-21.mp3", "ossi-ketola.mp3",
         "patrick-jane.mp3", "peppa-pig-boosted.mp3", "samsung-bass-boosted-alarm.mp3", "shot-gun.mp3",
         "snapchat-message.mp3", "sus-clapping_vww6zEH.mp3", "tiki-tiki-boosted.mp3", "toyota-yaris-meme.mp3",
-        "tubetrio-tin.mp3", "vine-boom.mp3", "yo-phone-is-ringing-your-phone-was-ringing.mp3"
+        "tubetrio-tin.mp3", "vine-boom.mp3", "yo-phone-is-ringing-your-phone-was-ringing.mp3",
+        "metal-pipe-clang.mp3", "bruh.mp3", "emotional-damage-meme.mp3", "taco-bell-bong-sfx.mp3",
+        "windows-xp-error.mp3", "windows-xp-startup.mp3", "among-us-role-reveal-sound.mp3", "spongebob-fail.mp3",
+        "the-rock-meme-sound-effect.mp3", "vine-boom-bass-boost.mp3", "sad-trombone.mp3", "anime-wow-sound-effect.mp3",
+        "mlg-airhorn.mp3", "dramatic-chipmunk.mp3", "oof.mp3", "roblox-death-sound-effect.mp3", "fbi-open-up-sfx.mp3",
+        "tuco-get-out.mp3", "discord-notification.mp3", "cartoon-boing.mp3", "explosion.mp3",
+        "gta-v-wasted-death-sound.mp3", "sudden-suspense-sound-effect.mp3", "to-be-continued.mp3",
+        "nokia-ringtone.mp3", "bonk.mp3", "huh-cat-meme.mp3", "cat-laugh-meme-1.mp3", "mgs-alert.mp3",
+        "rehehehe.mp3", "quandale-dingle.mp3"
     ].map(nimi => "https://www.myinstants.com/media/sounds/" + nimi);
 
+    // Kaikki efektien ajastimet kirjataan, jotta ne voi perua, kun turvallisuuskytkin laitetaan päälle
+    const ajastimet = new Set();
+    const ajasta = (toiminto, ms) => {
+        const id = setTimeout(() => { ajastimet.delete(id); toiminto(); }, ms);
+        ajastimet.add(id);
+    };
+
     const satunnainen = lista => lista[Math.floor(Math.random() * lista.length)];
+    const arvo = (min, max) => min + Math.random() * (max - min);
+    const nappi = document.getElementById("hieno-nappi");
+
+    // ================= Syntetisoidut äänet (Web Audio, toimivat ilman nettiä) =================
+    let ac = null, paa = null;
+    function aaniKone() {
+        if (!ac) {
+            ac = new AudioContext();
+            // Kompressori pitää yhtäaikaiset äänet kurissa, ettei mikään särähdä liian kovaa
+            paa = ac.createDynamicsCompressor();
+            paa.connect(ac.destination);
+        }
+        if (ac.state === "suspended") ac.resume();
+        return ac;
+    }
+    // Äänenvoimakkuuden käyrä: nopea nousu ja hiipuminen
+    function verho(alku, kesto, huippu = 0.5) {
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, alku);
+        g.gain.exponentialRampToValueAtTime(huippu, alku + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, alku + kesto);
+        g.connect(paa);
+        return g;
+    }
+    function kohina(kesto) {
+        const puskuri = ac.createBuffer(1, ac.sampleRate * kesto, ac.sampleRate);
+        const data = puskuri.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        const lahde = ac.createBufferSource();
+        lahde.buffer = puskuri;
+        return lahde;
+    }
+    function oskillaattori(tyyppi, alku, kesto, taajuudet, kohde) {
+        const o = ac.createOscillator();
+        o.type = tyyppi;
+        o.frequency.setValueAtTime(taajuudet[0][1], alku);
+        taajuudet.slice(1).forEach(([aika, hz]) => o.frequency.exponentialRampToValueAtTime(hz, alku + aika));
+        o.connect(kohde);
+        o.start(alku);
+        o.stop(alku + kesto);
+    }
+    const syna = {
+        // Matala jyrinä maanjäristykseen
+        jyrina(kesto = 1.5, voima = 1) {
+            aaniKone(); const t = ac.currentTime;
+            const k = kohina(kesto), suodin = ac.createBiquadFilter();
+            suodin.type = "lowpass"; suodin.frequency.value = 110;
+            k.connect(suodin); suodin.connect(verho(t, kesto, Math.min(1, 0.6 * voima)));
+            k.start(t);
+            oskillaattori("sine", t, kesto, [[0, 45], [kesto, 30]], verho(t, kesto, 0.5));
+        },
+        // Pamaus: kohina, jonka suodin laskee alas
+        rajahdys() {
+            aaniKone(); const t = ac.currentTime;
+            const k = kohina(1.6), suodin = ac.createBiquadFilter();
+            suodin.type = "lowpass";
+            suodin.frequency.setValueAtTime(4000, t);
+            suodin.frequency.exponentialRampToValueAtTime(60, t + 1.4);
+            k.connect(suodin); suodin.connect(verho(t, 1.6, 0.9));
+            k.start(t);
+            oskillaattori("sine", t, 0.5, [[0, 120], [0.5, 30]], verho(t, 0.5, 0.8));
+        },
+        laser() {
+            aaniKone(); const t = ac.currentTime;
+            oskillaattori("square", t, 0.3, [[0, 1800], [0.3, 90]], verho(t, 0.3, 0.25));
+        },
+        pling() {
+            aaniKone(); const t = ac.currentTime;
+            oskillaattori("square", t, 0.08, [[0, 988]], verho(t, 0.08, 0.15));
+            oskillaattori("square", t + 0.08, 0.35, [[0, 1319]], verho(t + 0.08, 0.35, 0.15));
+        },
+        boing() {
+            aaniKone(); const t = ac.currentTime;
+            oskillaattori("sine", t, 0.5, [[0, 110], [0.15, 520], [0.5, 180]], verho(t, 0.5, 0.5));
+        },
+        whoosh(kesto = 0.8) {
+            aaniKone(); const t = ac.currentTime;
+            const k = kohina(kesto), suodin = ac.createBiquadFilter();
+            suodin.type = "bandpass"; suodin.Q.value = 2;
+            suodin.frequency.setValueAtTime(200, t);
+            suodin.frequency.exponentialRampToValueAtTime(3000, t + kesto * 0.6);
+            suodin.frequency.exponentialRampToValueAtTime(300, t + kesto);
+            k.connect(suodin); suodin.connect(verho(t, kesto, 0.6));
+            k.start(t);
+        },
+        // Kolahdus (zoomaukseen ja painovoimaan)
+        tomahdys() {
+            aaniKone(); const t = ac.currentTime;
+            oskillaattori("sine", t, 0.4, [[0, 160], [0.4, 40]], verho(t, 0.4, 1));
+        },
+        // Korvien soiminen flashbangin jälkeen
+        vinkuna() {
+            aaniKone(); const t = ac.currentTime;
+            oskillaattori("sine", t, 2.5, [[0, 3800]], verho(t, 2.5, 0.08));
+        },
+        glitch(kesto = 1) {
+            aaniKone(); const t = ac.currentTime;
+            const o = ac.createOscillator();
+            o.type = "square";
+            for (let s = 0; s < kesto; s += 0.04) o.frequency.setValueAtTime(arvo(80, 1500), t + s);
+            o.connect(verho(t, kesto, 0.15));
+            o.start(t); o.stop(t + kesto);
+        },
+        sireeni(kesto = 2.4) {
+            aaniKone(); const t = ac.currentTime;
+            const o = ac.createOscillator();
+            o.type = "sawtooth";
+            for (let s = 0; s < kesto; s += 0.4) {
+                o.frequency.linearRampToValueAtTime(950, t + s + 0.2);
+                o.frequency.linearRampToValueAtTime(650, t + s + 0.4);
+            }
+            o.connect(verho(t, kesto, 0.15));
+            o.start(t); o.stop(t + kesto);
+        },
+        // Nurinkurisen maailman matala, vääristynyt hurina
+        hurina(kesto = 3) {
+            aaniKone(); const t = ac.currentTime;
+            oskillaattori("sawtooth", t, kesto, [[0, 55], [kesto, 41]], verho(t, kesto, 0.25));
+            oskillaattori("sawtooth", t, kesto, [[0, 58], [kesto, 43]], verho(t, kesto, 0.25));
+        },
+    };
+
+    // ================= Apuvälineet efekteille =================
 
     // Koko ruudun peittävä kerros välähdyksiä varten
     const peite = document.createElement("div");
     peite.style.cssText = "position:fixed; inset:0; pointer-events:none; opacity:0; z-index:9999;";
     document.body.appendChild(peite);
 
+    // Sivun näkyvät osat (ei skriptiä, peitettä eikä lentäviä partikkeleita)
+    const elementit = () => [...document.body.children].filter(e =>
+        e.tagName !== "SCRIPT" && e !== peite && !e.classList.contains("partikkeli"));
+
+    // Tärinä: satunnaiset nykäykset, jotka heikkenevät loppua kohti.
+    // composite "add" lisää tärinän muiden liikkeiden päälle, joten efektit voi yhdistää.
+    function tarise(el, voima = 1, kesto = 800) {
+        const ruudut = [];
+        const maara = Math.round(kesto / 35);
+        for (let i = 0; i <= maara; i++) {
+            const hiipuu = 1 - i / maara;
+            const v = voima * hiipuu;
+            ruudut.push({ transform: i === maara ? "none" :
+                `translate(${arvo(-30, 30) * v}px, ${arvo(-24, 24) * v}px) rotate(${arvo(-4, 4) * v}deg)` });
+        }
+        return el.animate(ruudut, { duration: kesto, composite: "add" });
+    }
+
+    // Lentävä emoji tai teksti, joka putoaa painovoiman mukana ja katoaa
+    function partikkeli(sisalto, x, y, vx, vy, kesto = 1600, koko = 40, painovoima = 1400) {
+        const p = document.createElement("span");
+        p.className = "partikkeli";
+        if (sisalto instanceof Node) p.appendChild(sisalto); else p.textContent = sisalto;
+        p.style.cssText = `position:fixed; left:${x}px; top:${y}px; font-size:${koko}px;
+            pointer-events:none; z-index:10000; will-change:transform;`;
+        document.body.appendChild(p);
+        const ruudut = [];
+        const kierto = arvo(-720, 720);
+        for (let i = 0; i <= 12; i++) {
+            const s = i / 12 * kesto / 1000;
+            ruudut.push({
+                transform: `translate(${vx * s}px, ${vy * s + painovoima * s * s}px) rotate(${kierto * i / 12}deg)`,
+                opacity: i > 9 ? (12 - i) / 3 : 1,
+            });
+        }
+        p.animate(ruudut, { duration: kesto }).onfinish = () => p.remove();
+    }
+
+    // Iso hehkuva teksti keskelle ruutua (esim. KOMBO x5!)
+    function huuto(teksti, vari = "#ff2121") {
+        const h = document.createElement("div");
+        h.className = "partikkeli";
+        h.textContent = teksti;
+        h.style.cssText = `position:fixed; left:50%; top:40%; pointer-events:none; z-index:10001;
+            font-family:"Libre Baskerville", Georgia, serif; font-weight:700; font-size:min(80px, 7vw); white-space:nowrap;
+            color:${vari}; text-shadow:0 0 10px ${vari}, 0 0 40px ${vari}; -webkit-text-stroke:2px black;`;
+        document.body.appendChild(h);
+        h.animate([
+            { transform: "translate(-50%, -50%) scale(0.2) rotate(-10deg)", opacity: 0 },
+            { transform: "translate(-50%, -50%) scale(1.3) rotate(4deg)", opacity: 1, offset: 0.2 },
+            { transform: "translate(-50%, -50%) scale(1) rotate(-2deg)", opacity: 1, offset: 0.7 },
+            { transform: "translate(-50%, -80%) scale(1.1)", opacity: 0 },
+        ], { duration: 1400, easing: "ease-out" }).onfinish = () => h.remove();
+    }
+
+    function napinKeskikohta() {
+        const r = nappi.getBoundingClientRect();
+        return [r.left + r.width / 2, r.top + r.height / 2];
+    }
+
+    // ================= Efektit =================
+    // "vilkkuu: true" merkitsee välähtelevät efektit: niitä ajetaan enintään yksi kerrallaan,
+    // jotta ruutu ei koskaan välky yli 3 kertaa sekunnissa (turvallisuussyistä).
     const efektit = [
-        // Pyörivä ruutu
-        () => document.body.animate(
-            [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
-            { duration: 1000, easing: "ease-in-out" }),
-
-        // Flashbang: valkoinen ruutu ja sumeus, jotka hiipuvat pois
-        () => {
-            peite.style.background = "white";
-            peite.animate([{ opacity: 1 }, { opacity: 1, offset: 0.2 }, { opacity: 0 }], { duration: 2500 });
-            document.body.animate([{ filter: "blur(10px)" }, { filter: "blur(0)" }], { duration: 2500 });
+        {
+            nimi: "Pyörivä ruutu",
+            aja: voima => {
+                syna.whoosh(1);
+                document.body.animate(
+                    [{ transform: "rotate(0deg)" }, { transform: `rotate(${voima > 2 ? 720 : 360}deg)` }],
+                    { duration: 1000, easing: "ease-in-out" });
+            },
         },
-
-        // Värien muutos: värit pyörähtävät ja tausta vaihtuu satunnaiseksi
-        () => {
-            document.body.animate(
-                [{ filter: "hue-rotate(0deg)" }, { filter: "hue-rotate(360deg) saturate(3)" }, { filter: "hue-rotate(0deg)" }],
-                { duration: 2000 });
-            document.body.style.background = `hsl(${Math.floor(Math.random() * 360)}, 80%, 70%)`;
+        {
+            nimi: "Flashbang", vilkkuu: true,
+            aja: () => {
+                syna.rajahdys(); syna.vinkuna();
+                peite.style.background = "white";
+                peite.animate([{ opacity: 1 }, { opacity: 1, offset: 0.2 }, { opacity: 0 }], { duration: 2500 });
+                document.body.animate([{ filter: "blur(10px)" }, { filter: "blur(0)" }], { duration: 2500 });
+                tarise(document.body, 1, 600);
+            },
         },
-
-        // Valon räpsähdykset (enintään 3 välähdystä sekunnissa, ettei ole vaarallista)
-        () => {
-            peite.style.background = satunnainen(["white", "red", "yellow", "cyan", "magenta"]);
-            peite.animate(
-                [{ opacity: 0 }, { opacity: 0.9 }, { opacity: 0 }],
-                { duration: 340, iterations: 3 });
+        {
+            nimi: "Värien muutos",
+            aja: () => {
+                syna.glitch(1.5);
+                const vari = `hsl(${Math.floor(Math.random() * 360)}, 80%, 35%)`;
+                document.body.animate(
+                    [{ filter: "hue-rotate(0deg)", backgroundColor: "transparent" },
+                     { filter: "hue-rotate(360deg) saturate(3)", backgroundColor: vari },
+                     { filter: "hue-rotate(0deg)", backgroundColor: "transparent" }],
+                    { duration: 2000 });
+            },
         },
-
-        // Tärinä
-        () => document.body.animate(
-            [{ transform: "translate(0, 0)" }, { transform: "translate(-15px, 10px)" },
-             { transform: "translate(15px, -10px)" }, { transform: "translate(-10px, -15px)" },
-             { transform: "translate(10px, 15px)" }, { transform: "translate(0, 0)" }],
-            { duration: 400, iterations: 2 }),
+        {
+            nimi: "Valon räpsähdykset", vilkkuu: true,
+            aja: () => {
+                syna.laser();
+                peite.style.background = satunnainen(["white", "red", "yellow", "cyan", "magenta"]);
+                peite.animate([{ opacity: 0 }, { opacity: 0.9 }, { opacity: 0 }], { duration: 340, iterations: 3 });
+            },
+        },
+        {
+            // Voimistettu tärinä: koko sivu JA jokainen osa tärisee erikseen
+            nimi: "MAANJÄRISTYS",
+            aja: voima => {
+                const kesto = 1200 + 300 * voima;
+                syna.jyrina(kesto / 1000, voima);
+                tarise(document.body, 1.5 * voima, kesto);
+                for (const el of elementit()) tarise(el, arvo(0.5, 1.2) * voima, kesto);
+                huuto("MAANJÄRISTYS!", "#ff7a1a");
+            },
+        },
+        {
+            nimi: "Räjähdys", vilkkuu: true,
+            aja: voima => {
+                syna.rajahdys();
+                const [x, y] = napinKeskikohta();
+                for (let i = 0; i < 25 * voima; i++) {
+                    const kulma = arvo(0, Math.PI * 2), nopeus = arvo(300, 900);
+                    partikkeli(satunnainen(["💥", "🔥", "⭐", "🐟", "🦉", "🧈", "🥚", "💀"]),
+                        x, y, Math.cos(kulma) * nopeus, Math.sin(kulma) * nopeus - 400, arvo(1200, 2000), arvo(24, 56));
+                }
+                peite.style.background = "orange";
+                peite.animate([{ opacity: 0.8 }, { opacity: 0 }], { duration: 500 });
+                tarise(document.body, 2 * voima, 900);
+            },
+        },
+        {
+            nimi: "Lentävät elementit",
+            aja: voima => {
+                syna.whoosh(1.2);
+                for (const el of elementit()) {
+                    el.animate([
+                        { transform: "none" },
+                        { transform: `translate(${arvo(-400, 400) * voima}px, ${arvo(-300, 300) * voima}px)
+                                      rotate(${arvo(-540, 540)}deg) scale(${arvo(0.3, 1.8)})`, offset: 0.45 },
+                        { transform: "none" },
+                    ], { duration: 1800, easing: "cubic-bezier(.5,-0.5,.5,1.5)" });
+                }
+                ajasta(syna.boing, 1500);
+            },
+        },
+        {
+            nimi: "Painovoima",
+            aja: () => {
+                syna.whoosh(0.6);
+                for (const el of elementit()) {
+                    const pudotus = Math.max(0, window.innerHeight - el.getBoundingClientRect().bottom - 10);
+                    el.animate([
+                        { transform: "none", easing: "cubic-bezier(.5,0,1,1)" },
+                        { transform: `translateY(${pudotus}px) rotate(${arvo(-25, 25)}deg)`, offset: 0.3, easing: "ease-out" },
+                        { transform: `translateY(${pudotus * 0.8}px) rotate(${arvo(-10, 10)}deg)`, offset: 0.4, easing: "ease-in" },
+                        { transform: `translateY(${pudotus}px)`, offset: 0.5 },
+                        { transform: `translateY(${pudotus}px)`, offset: 0.8 },
+                        { transform: "none" },
+                    ], { duration: 2600 });
+                }
+                ajasta(() => { syna.tomahdys(); tarise(document.body, 1.2, 500); }, 780);
+            },
+        },
+        {
+            nimi: "Emojisade",
+            aja: voima => {
+                for (let i = 0; i < 40 * voima; i++) {
+                    ajasta(() => {
+                        partikkeli(satunnainen(["🐟", "🦉", "🧈", "🥚", "🐒", "🎮", "💀", "🔥"]),
+                            arvo(0, window.innerWidth), -60, arvo(-80, 80), arvo(0, 200), 2200, arvo(28, 64));
+                        if (Math.random() < 0.25) syna.pling();
+                    }, i * 40);
+                }
+            },
+        },
+        {
+            nimi: "Zoom-isku",
+            aja: voima => {
+                syna.tomahdys(); syna.rajahdys();
+                document.body.animate([
+                    { transform: `scale(${1.4 + 0.2 * voima})` },
+                    { transform: "scale(0.9)", offset: 0.4 },
+                    { transform: "scale(1)" },
+                ], { duration: 700, easing: "ease-out" });
+                tarise(document.body, voima, 700);
+            },
+        },
+        {
+            nimi: "Ylösalaisin",
+            aja: () => {
+                syna.boing();
+                document.body.animate([
+                    { transform: "none" },
+                    { transform: "rotate(180deg) scaleX(-1)", offset: 0.15 },
+                    { transform: "rotate(180deg) scaleX(-1)", offset: 0.85 },
+                    { transform: "none" },
+                ], { duration: 2500, easing: "ease-in-out" });
+                ajasta(syna.boing, 2100);
+            },
+        },
+        {
+            nimi: "VHS-häiriö",
+            aja: () => {
+                syna.glitch(1.4);
+                const ruudut = [];
+                for (let i = 0; i < 30; i++) {
+                    const x = arvo(-25, 25);
+                    ruudut.push({
+                        transform: `translateX(${x}px) skewX(${arvo(-15, 15)}deg)`,
+                        filter: `drop-shadow(${arvo(4, 10)}px 0 0 rgba(255,0,0,.8)) drop-shadow(${arvo(-10, -4)}px 0 0 rgba(0,255,255,.8))`,
+                        clipPath: `inset(${arvo(0, 30)}% 0 ${arvo(0, 30)}% 0)`,
+                    });
+                }
+                ruudut.push({ transform: "none", filter: "none", clipPath: "inset(0 0 0 0)" });
+                document.body.animate(ruudut, { duration: 1400, easing: "steps(30)" });
+            },
+        },
+        {
+            // Stranger Things -henkinen: sivu muuttuu hetkeksi Nurinkuriseksi maailmaksi
+            nimi: "Nurinkurinen maailma",
+            aja: voima => {
+                syna.hurina(3.5); syna.jyrina(3.5, 0.6);
+                huuto("NURINKURINEN MAAILMA", "#ff2121");
+                document.body.animate([
+                    { filter: "none", transform: "none" },
+                    { filter: "invert(1) hue-rotate(150deg) saturate(2) contrast(1.3)", transform: "scaleY(-1)", offset: 0.15 },
+                    { filter: "invert(1) hue-rotate(150deg) saturate(2) contrast(1.3) blur(1px)", transform: "scaleY(-1)", offset: 0.85 },
+                    { filter: "none", transform: "none" },
+                ], { duration: 3500 });
+                for (let i = 0; i < 60; i++) {
+                    ajasta(() => partikkeli("•", arvo(0, window.innerWidth), window.innerHeight + 20,
+                        arvo(-40, 40), arvo(-450, -250), 3000, arvo(6, 16), 0), i * 50);
+                }
+                tarise(document.body, 0.5 * voima, 3500);
+            },
+        },
+        {
+            nimi: "Nappi karkaa",
+            aja: () => {
+                const askeleet = [{ transform: "none" }];
+                for (let i = 0; i < 4; i++) {
+                    askeleet.push({ transform: `translate(${arvo(-350, 350)}px, ${arvo(-250, 100)}px) rotate(${arvo(-40, 40)}deg)`,
+                                    easing: "cubic-bezier(.2, 1.6, .4, 1)" });
+                }
+                askeleet[0].easing = "cubic-bezier(.2, 1.6, .4, 1)";
+                askeleet.push({ transform: "none" });
+                nappi.animate(askeleet, { duration: 1800 });
+                for (let i = 0; i < 5; i++) ajasta(syna.laser, i * 360);
+            },
+        },
+        {
+            nimi: "Sireeni", vilkkuu: true,
+            aja: voima => {
+                syna.sireeni(2.4);
+                // Punainen ja sininen vuorottelevat 2,5 kertaa sekunnissa (turvallisen rajan alla)
+                peite.style.background = "transparent";
+                peite.animate([
+                    { opacity: 0.35, backgroundColor: "red" }, { opacity: 0.35, backgroundColor: "red", offset: 0.5 },
+                    { opacity: 0.35, backgroundColor: "blue", offset: 0.5 }, { opacity: 0.35, backgroundColor: "blue" },
+                ], { duration: 800, iterations: 3 });
+                tarise(document.body, 0.6 * voima, 2400);
+            },
+        },
     ];
 
-    let aani = null;
-    document.getElementById("hieno-nappi").addEventListener("click", () => {
-        if (aani) aani.pause(); // edellinen ääni loppuu, ettei ääniä kasaannu päällekkäin
-        aani = new Audio(satunnainen(aanet));
-        aani.play();
-        satunnainen(efektit)();
+    // ================= HULLUT efektit (vain kun epilepsiaturvallisuus on POIS) =================
+    // Nämä välkkyvät nopeasti ja voimakkaasti, joten niitä ei koskaan ajeta turvallisessa tilassa.
+
+    // Strobo: koko ruutu välkkyy satunnaisilla väreillä
+    function strobo(kesto, nopeus = 12, varit = ["white", "red", "yellow", "cyan", "magenta", "lime"]) {
+        const ruudut = [];
+        const maara = Math.round(kesto / 1000 * nopeus * 2);
+        for (let i = 0; i < maara; i++) {
+            ruudut.push({ opacity: i % 2 ? 0 : 0.95, backgroundColor: satunnainen(varit), easing: "step-end" });
+        }
+        ruudut.push({ opacity: 0 });
+        peite.animate(ruudut, { duration: kesto });
+    }
+
+    const hulluEfektit = [
+        {
+            nimi: "STROBO",
+            aja: voima => {
+                syna.glitch(2);
+                strobo(2000 + 300 * voima, 12);
+                tarise(document.body, voima, 2000);
+                huuto("STROBO!!!", "white");
+            },
+        },
+        {
+            nimi: "DISKO",
+            aja: voima => {
+                syna.sireeni(3);
+                strobo(3000, 6, ["#ff00ff", "#00ffff", "#ffff00", "#ff2121", "#3dff6e"]);
+                document.body.animate(
+                    [{ filter: "hue-rotate(0deg) saturate(3)" }, { filter: "hue-rotate(360deg) saturate(3)" }],
+                    { duration: 400, iterations: 7 });
+                for (const el of elementit()) {
+                    const kesto = arvo(300, 700);
+                    el.animate([{ transform: "rotate(0deg)" }, { transform: `rotate(${satunnainen([-360, 360])}deg)` }],
+                        { duration: kesto, iterations: Math.round(3000 / kesto), composite: "add" });
+                }
+                huuto("DISKO!!!", "#ff00ff");
+            },
+        },
+        {
+            nimi: "INVERTTI",
+            aja: voima => {
+                syna.glitch(1.5); syna.jyrina(1.5, voima);
+                const ruudut = [];
+                for (let i = 0; i < 30; i++) {
+                    ruudut.push({ filter: i % 2 ? "invert(1) contrast(2)" : "none", easing: "step-end" });
+                }
+                ruudut.push({ filter: "none" });
+                document.body.animate(ruudut, { duration: 1500 });
+                tarise(document.body, 2 * voima, 1500);
+            },
+        },
+        {
+            nimi: "MEGAJÄRISTYS",
+            aja: voima => {
+                syna.jyrina(3, 3); syna.rajahdys();
+                tarise(document.body, 3 * voima, 3000);
+                for (const el of elementit()) tarise(el, arvo(1.5, 3) * voima, 3000);
+                huuto("MEGAJÄRISTYS!!!", "#ff7a1a");
+            },
+        },
+        {
+            nimi: "KLOONIT",
+            aja: voima => {
+                const kuvat = ["owl.png", document.getElementById("kala")?.src || "owl.png"];
+                for (let i = 0; i < 20 * voima; i++) {
+                    ajasta(() => {
+                        const img = document.createElement("img");
+                        img.src = satunnainen(kuvat);
+                        img.alt = "";
+                        img.style.width = arvo(60, 160) + "px";
+                        partikkeli(img, arvo(0, window.innerWidth), window.innerHeight + 50,
+                            arvo(-300, 300), arvo(-1800, -1200), 2500, 40, 900);
+                        if (Math.random() < 0.3) syna.boing();
+                    }, i * 60);
+                }
+                huuto("KLOONIHYÖKKÄYS", "#3dff6e");
+            },
+        },
+        {
+            nimi: "TORNADO",
+            aja: voima => {
+                syna.whoosh(2.5); syna.jyrina(2.5, 1);
+                for (const el of elementit()) {
+                    const sade = arvo(100, 250) * Math.min(voima, 3);
+                    const ruudut = [];
+                    for (let k = 0; k <= 20; k++) {
+                        const kulma = k / 20 * Math.PI * 4;
+                        const laajuus = Math.sin(k / 20 * Math.PI); // alkaa ja loppuu paikallaan
+                        ruudut.push({ transform: `translate(${Math.cos(kulma) * sade * laajuus}px,
+                            ${Math.sin(kulma) * sade * laajuus}px) rotate(${k * 36}deg)` });
+                    }
+                    el.animate(ruudut, { duration: 2500 });
+                }
+                huuto("TORNADO", "#3d8bff");
+            },
+        },
+        {
+            nimi: "ZOOM-STROBO",
+            aja: () => {
+                const ruudut = [];
+                for (let i = 0; i < 16; i++) {
+                    ruudut.push({
+                        transform: `scale(${i % 2 ? 0.6 : 1.5}) rotate(${arvo(-20, 20)}deg)`,
+                        filter: i % 2 ? "brightness(3)" : "brightness(0.3)",
+                        easing: "step-end",
+                    });
+                }
+                ruudut.push({ transform: "none", filter: "none" });
+                document.body.animate(ruudut, { duration: 1600 });
+                for (let i = 0; i < 8; i++) ajasta(syna.tomahdys, i * 200);
+            },
+        },
+    ];
+
+    // ================= Äänet (mp3) =================
+    const soivat = new Set();
+    function soita(osoite) {
+        // Enintään 12 ääntä kerralla: vanhin loppuu, ettei selain tukehdu
+        if (soivat.size >= 12) {
+            const vanhin = soivat.values().next().value;
+            vanhin.pause();
+            soivat.delete(vanhin);
+        }
+        const a = new Audio(osoite);
+        soivat.add(a);
+        a.onended = () => soivat.delete(a);
+        a.play().catch(() => {});
+    }
+    function pysaytaAanet() {
+        for (const a of soivat) a.pause();
+        soivat.clear();
+    }
+
+    // ================= Epilepsiaturvallisuus-kytkin =================
+    const kytkin = document.createElement("label");
+    kytkin.className = "turva-kytkin";
+    kytkin.innerHTML = `
+        <input type="checkbox" role="switch" checked>
+        <span class="turva-teksti"></span>
+        <span class="liuku"></span>`;
+    document.documentElement.appendChild(kytkin);
+    const turvaValinta = kytkin.querySelector("input");
+    const turvaTeksti = kytkin.querySelector(".turva-teksti");
+    const turvallinen = () => turvaValinta.checked;
+
+    function paivitaKytkin() {
+        turvaTeksti.textContent = turvallinen()
+            ? "🛡️ Epilepsiaturvallisuus: PÄÄLLÄ"
+            : "☠️ Epilepsiaturvallisuus: POIS";
+    }
+    paivitaKytkin();
+
+    // Pysäyttää heti kaikki käynnissä olevat efektit ja äänet
+    function pysaytaKaikki() {
+        for (const id of ajastimet) clearTimeout(id);
+        ajastimet.clear();
+        for (const a of document.getAnimations()) {
+            if (!(a instanceof CSSAnimation) && !(a instanceof CSSTransition)) a.cancel();
+        }
+        document.querySelectorAll(".partikkeli").forEach(p => p.remove());
+        pysaytaAanet();
+        if (ac) { ac.close(); ac = null; }
+        kombo = 0;
+    }
+
+    turvaValinta.addEventListener("change", () => {
+        if (!turvallinen()) {
+            const varmasti = confirm(
+                "⚠️ VAROITUS!\n\n" +
+                "Kun epilepsiaturvallisuus on pois päältä, Hieno nappi tekee nopeita ja voimakkaita " +
+                "välähdyksiä ja vilkkumista. Ne voivat laukaista epilepsiakohtauksen valoherkille ihmisille.\n\n" +
+                "Haluatko varmasti laittaa sen pois päältä?");
+            if (!varmasti) turvaValinta.checked = true;
+        } else {
+            pysaytaKaikki();
+        }
+        paivitaKytkin();
+    });
+
+    // ================= Napin painallus =================
+    let kombo = 0, edellinenPainallus = 0, edellinenVilkku = 0;
+
+    function valitseEfekti(saaVilkkua) {
+        const sallitut = efektit.filter(e => saaVilkkua || !e.vilkkuu);
+        return satunnainen(sallitut);
+    }
+
+    // Turvallinen tila: välähtelevä efekti korkeintaan kerran sekunnissa, max 3 välähdystä sekunnissa
+    function turvallinenPainallus(nyt, voima) {
+        pysaytaAanet(); // edellinen ääni loppuu, ettei ääniä kasaannu päällekkäin
+        soita(satunnainen(aanet));
+
+        let saaVilkkua = nyt - edellinenVilkku > 1000;
+        const ajettavat = [valitseEfekti(saaVilkkua)];
+
+        // KAAOS: joskus (ja isolla kombolla useammin) monta efektiä yhtä aikaa
+        if (Math.random() < 0.1 + kombo * 0.03) {
+            huuto("KAAOS!!!", "#ffd23f");
+            while (ajettavat.length < 3) {
+                saaVilkkua = saaVilkkua && !ajettavat.some(e => e.vilkkuu);
+                const e = valitseEfekti(saaVilkkua);
+                if (!ajettavat.includes(e)) ajettavat.push(e);
+            }
+        } else if (kombo >= 3) {
+            huuto(`KOMBO x${kombo}!`);
+        }
+
+        for (const efekti of ajettavat) {
+            if (efekti.vilkkuu) edellinenVilkku = nyt;
+            efekti.aja(voima);
+        }
+    }
+
+    // Hullu tila: aina vähintään yksi hullu efekti + 1–3 muuta päälle, ja monta ääntä kerralla
+    function hulluPainallus(voima) {
+        for (let i = 0; i < 3; i++) soita(satunnainen(aanet));
+        const kaikki = [...efektit, ...hulluEfektit];
+        const ajettavat = [satunnainen(hulluEfektit)];
+        const maara = 2 + Math.floor(Math.random() * 3);
+        while (ajettavat.length < maara) {
+            const e = satunnainen(kaikki);
+            if (!ajettavat.includes(e)) ajettavat.push(e);
+        }
+        huuto(satunnainen(["HULLU TILA!!!", "AIVAN SEKAISIN", `KAAOS x${kombo}`, "APUA!!!", "MITÄ TAPAHTUU"]),
+            satunnainen(["#ff2121", "#ffd23f", "#3dff6e", "#ff00ff", "#00ffff"]));
+        for (const efekti of ajettavat) efekti.aja(voima);
+    }
+
+    nappi.addEventListener("click", () => {
+        // Nopeat peräkkäiset painallukset kasvattavat kombo-laskuria ja efektien voimaa
+        const nyt = performance.now();
+        kombo = nyt - edellinenPainallus < 1500 ? kombo + 1 : 1;
+        edellinenPainallus = nyt;
+
+        if (turvallinen()) {
+            const voima = 1 + Math.min(kombo - 1, 8) * 0.25; // 1 ... 3
+            turvallinenPainallus(nyt, voima);
+            tarise(nappi, 0.5 * voima, 400);
+        } else {
+            const voima = 1.5 + Math.min(kombo - 1, 10) * 0.45; // 1,5 ... 6
+            hulluPainallus(voima);
+            tarise(nappi, voima, 600);
+        }
     });
 </script>
 </body>

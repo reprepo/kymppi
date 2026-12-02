@@ -3,10 +3,33 @@
 <head>
      <link rel="stylesheet" href="style.css">
     </link>
+    <style>
+        /* Linkki ylhäällä, otsikko ja pöllö vierekkäin sen alla */
+        body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-areas:
+                "linkki  linkki"
+                "otsikko pollo";
+            row-gap: 40px;
+            column-gap: 24px;
+            max-width: 900px;
+            margin: 0 auto;
+            align-items: center;
+        }
+        body > a:first-child { grid-area: linkki; justify-self: start; }
+        body > h1            { grid-area: otsikko; justify-self: center; margin: 0; }
+        #pollo               { grid-area: pollo; justify-self: center; }
+
+        @media (max-width: 800px) {
+            body { grid-template-columns: 1fr; grid-template-areas: "linkki" "otsikko" "pollo"; }
+            body > h1 { font-size: 44px; }
+        }
+    </style>
 </head>
 <body>
     <a href="index.html"> pääsivulle</a>
     <h1>Gugu gaga</h1>
-    <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="owl.png" alt=""></a>
+    <a id="pollo" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="owl.png" alt=""></a>
 </body>
 </html>
