@@ -26,7 +26,7 @@
         select:focus, input[type="text"]:focus {
             outline: none;
             border-color: var(--punainen);
-            box-shadow: 0 0 10px rgba(255, 33, 33, 0.6);
+            box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.85), 0 0 10px rgba(255, 33, 33, 0.6);
         }
         button:not([class]) { font-size: 22px; padding: 6px 14px; cursor: pointer; }
         button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -46,7 +46,12 @@
             background: rgba(20, 5, 5, 0.85);
             border: 2px solid var(--tumma-punainen);
             border-radius: 6px;
-            box-shadow: 0 0 20px rgba(255, 0, 0, 0.15), inset 0 0 30px rgba(0, 0, 0, 0.6);
+            box-shadow:
+                0 16px 32px rgba(0, 0, 0, 0.9),
+                0 3px 6px rgba(0, 0, 0, 0.6),
+                0 0 20px rgba(255, 0, 0, 0.15),
+                inset 0 1px 0 rgba(255, 140, 140, 0.15),
+                inset 0 0 30px rgba(0, 0, 0, 0.6);
         }
         .tila-kortti h2 { margin: 0; }
         .tila-kortti .ikoni { font-size: 54px; line-height: 1; filter: drop-shadow(0 0 8px var(--punainen)); }
@@ -75,7 +80,13 @@
             text-shadow: 0 0 12px var(--punainen);
             text-align: center;
         }
-        .tila-kortti hr { width: 100%; border: 0; border-top: 1px solid var(--tumma-punainen); }
+        /* Uurrettu erotinviiva */
+        .tila-kortti hr {
+            width: 100%;
+            border: 0;
+            border-top: 1px solid #000;
+            border-bottom: 1px solid var(--tumma-punainen);
+        }
 
         /* ---------- Pelinäkymä ---------- */
 
@@ -121,11 +132,12 @@
             border: 2px solid #3a0c0c;
             border-radius: 4px;
             color: #8a7a68;
+            box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 80, 80, 0.15);
         }
         .kello.kay {
             color: var(--kerma);
             border-color: var(--punainen);
-            box-shadow: 0 0 14px rgba(255, 33, 33, 0.6);
+            box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.9), 0 0 14px rgba(255, 33, 33, 0.6);
         }
         .kello.vahissa { color: var(--punainen); text-shadow: 0 0 8px var(--punainen); }
 
@@ -134,7 +146,10 @@
             width: var(--lauta);
             height: var(--lauta);
             border: 3px solid var(--punainen);
-            box-shadow: 0 0 25px rgba(255, 0, 0, 0.6), 0 0 60px rgba(150, 0, 0, 0.4);
+            box-shadow:
+                0 24px 40px rgba(0, 0, 0, 0.95),
+                0 0 25px rgba(255, 0, 0, 0.6),
+                0 0 60px rgba(150, 0, 0, 0.4);
             box-sizing: content-box;
         }
         #lauta {
@@ -154,8 +169,9 @@
             justify-content: center;
             cursor: pointer;
         }
-        .ruutu.vaalea { background: #7d5247; }
-        .ruutu.tumma { background: #2b0d11; }
+        /* Jokainen ruutu on hieman viistetty: vaalea yläreuna, tumma alareuna */
+        .ruutu.vaalea { background: #7d5247; box-shadow: inset 1px 1px 0 rgba(255, 220, 200, 0.18), inset -1px -1px 0 rgba(0, 0, 0, 0.35); }
+        .ruutu.tumma { background: #2b0d11; box-shadow: inset 1px 1px 0 rgba(255, 120, 120, 0.08), inset -1px -1px 0 rgba(0, 0, 0, 0.5); }
         .ruutu.viimeinen::before {
             content: "";
             position: absolute;
@@ -217,12 +233,15 @@
             color: #f3e8d6;
             text-shadow:
                 -1px -1px 0 #1a0505, 1px -1px 0 #1a0505, -1px 1px 0 #1a0505, 1px 1px 0 #1a0505,
-                0 3px 6px rgba(0, 0, 0, 0.7);
+                0 3px 0 #6b5a48,
+                0 6px 8px rgba(0, 0, 0, 0.8);
         }
         .nappula.musta {
             color: #0d0204;
             text-shadow:
                 -1px -1px 0 #ff3b3b, 1px -1px 0 #ff3b3b, -1px 1px 0 #ff3b3b, 1px 1px 0 #ff3b3b,
+                0 3px 0 #6e0303,
+                0 6px 8px rgba(0, 0, 0, 0.9),
                 0 0 10px rgba(255, 33, 33, 0.8);
         }
         .nappula.haamu {
@@ -230,6 +249,8 @@
             z-index: 5000;
             transform: translate(-50%, -50%) scale(1.15);
             display: none;
+            /* Raahattava nappula on nostettu laudan yläpuolelle */
+            filter: drop-shadow(0 16px 10px rgba(0, 0, 0, 0.7));
         }
 
         /* Ylennyksen valinta laudan päällä */
@@ -250,7 +271,11 @@
             border: 2px solid var(--punainen);
             border-radius: 6px;
             cursor: pointer;
-            box-shadow: 0 0 14px rgba(255, 33, 33, 0.6);
+            box-shadow:
+                0 5px 0 #5a0606,
+                0 10px 18px rgba(0, 0, 0, 0.85),
+                0 0 14px rgba(255, 33, 33, 0.6),
+                inset 0 1px 0 rgba(255, 140, 140, 0.3);
         }
         #ylennys button:hover { background: #5a1a20; }
         #ylennys .nappula { pointer-events: none; }
@@ -272,10 +297,11 @@
             color: var(--punainen);
             text-shadow: 0 0 10px var(--punainen);
         }
-        #toiminnot { display: flex; flex-wrap: wrap; gap: 8px; }
+        #toiminnot { display: flex; flex-wrap: wrap; gap: 14px 8px; }
         .ilmoitus {
             padding: 10px;
             border: 1px dashed var(--punainen);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.8);
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
@@ -286,6 +312,11 @@
             background: rgba(20, 5, 5, 0.85);
             border: 2px solid var(--tumma-punainen);
             border-radius: 6px;
+            /* Laatikot ovat syvennyksiä paneelissa */
+            box-shadow:
+                inset 0 4px 12px rgba(0, 0, 0, 0.85),
+                0 1px 0 rgba(255, 80, 80, 0.15),
+                0 8px 18px rgba(0, 0, 0, 0.6);
         }
         #siirrot {
             display: grid;
@@ -310,7 +341,7 @@
         #viestit .kuka { color: var(--punainen); }
         #viestit .oma .kuka { color: #ffb347; }
         #viestit .jarjestelma { color: #8a7a68; font-style: italic; }
-        #chat-lomake { display: flex; gap: 8px; padding: 8px; border-top: 1px solid var(--tumma-punainen); }
+        #chat-lomake { display: flex; gap: 8px; padding: 8px 8px 12px; border-top: 1px solid var(--tumma-punainen); }
         #chat-teksti { flex: 1; min-width: 0; }
 
         @media (prefers-reduced-motion: reduce) {
@@ -340,6 +371,13 @@
                     <option value="helppo">Helppo</option>
                     <option value="keski" selected>Keskitaso</option>
                     <option value="vaikea">Vaikea</option>
+                    <optgroup label="Stockfish-moottori">
+                        <option value="sf-1">Stockfish 1 (aloittelija)</option>
+                        <option value="sf-2">Stockfish 2 (harrastaja)</option>
+                        <option value="sf-3">Stockfish 3 (kerhopelaaja)</option>
+                        <option value="sf-4">Stockfish 4 (mestari)</option>
+                        <option value="sf-5">Stockfish MAX (armoton)</option>
+                    </optgroup>
                 </select>
             </label>
             <label>Väri <select id="botti-vari" class="vari-valinta"></select></label>
@@ -416,6 +454,7 @@
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
     <script src="shakki-saannot.js" defer></script>
     <script src="shakki-botti.js" defer></script>
+    <script src="shakki-stockfish.js" defer></script>
     <script src="shakki.js" defer></script>
 </body>
 </html>

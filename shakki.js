@@ -10,6 +10,8 @@
     const VS = "︎"; // pakottaa tekstimerkin (ei emojia)
     const VARIN_NIMI = { w: "Valkea", b: "Musta" };
     const TASON_NIMI = { helppo: "Helppo", keski: "Keskitaso", vaikea: "Vaikea" };
+    for (const [avain, t] of Object.entries(ShakkiStockfish.TASOT)) TASON_NIMI[avain] = t.nimi;
+    const onStockfish = taso => taso in ShakkiStockfish.TASOT;
     const AJAT = [
         ["0", "Ei kelloa"], ["1+0", "1 min"], ["3+0", "3 min"], ["3+2", "3 + 2 s"],
         ["5+0", "5 min"], ["10+0", "10 min"], ["15+10", "15 + 10 s"], ["30+0", "30 min"],
@@ -96,8 +98,10 @@
             ohi: false,
             tulos: null,
             bottiMiettii: false,
+            sfEiToimi: false,
             tasuriTarjottu: false,
         };
+        if (tapa === "botti" && onStockfish(taso)) ShakkiStockfish.uusiPeli();
         Online.omaUusinta = Online.vastUusinta = false;
         $("valikko").hidden = true;
         $("peli").hidden = false;
@@ -113,6 +117,7 @@
     function palaaValikkoon() {
         if (tila && tila.tapa === "online" && !tila.ohi && !confirm("Poistutaanko kesken online-pelin?")) return;
         Online.lopeta();
+        ShakkiStockfish.pysayta();
         peliLaskuri++;
         tila = null;
         $("peli").hidden = true;
@@ -336,15 +341,30 @@
         paivitaPaneeli();
         const id = tila.id;
         // Pieni tauko, jotta lauta ehtii piirtyä ennen kuin botti alkaa miettiä
-        setTimeout(() => {
+        setTimeout(async () => {
             if (!tila || tila.id !== id || tila.ohi) return;
             const botinVari = tila.peli.vuoro;
             let raja = null;
             if (tila.kello) raja = Math.max(100, jaljella(botinVari) / 30);
-            const m = ShakkiBotti.valitseSiirto(tila.peli, tila.taso, raja);
+
+            let m = null;
+            if (onStockfish(tila.taso) && !tila.sfEiToimi) {
+                try {
+                    const uci = await ShakkiStockfish.valitseSiirto(tila.peli.fen(), tila.taso, raja);
+                    if (!tila || tila.id !== id || tila.ohi) return;
+                    m = tila.peli.laillisetSiirrot().find(x => Shakki.uci(x) === uci) || null;
+                } catch (e) {
+                    if (!tila || tila.id !== id || tila.ohi) return;
+                    console.warn("Stockfish ei käynnistynyt, käytetään omaa bottia:", e);
+                    tila.sfEiToimi = true;
+                }
+            }
+            if (!m) m = ShakkiBotti.valitseSiirto(tila.peli, onStockfish(tila.taso) ? "vaikea" : tila.taso, raja);
+
             tila.bottiMiettii = false;
             if (tila.kello && jaljella(botinVari) <= 0) { aikaLoppui(botinVari); return; }
             if (m) pelaaSiirto(m);
+            else piirra();
         }, 400);
     }
 
@@ -375,7 +395,7 @@
         if (tulos == null) return syy;
         if (tulos === "tasan") return `Tasapeli – ${syy.toLowerCase()}`;
         let voittaja = `${VARIN_NIMI[tulos]} voitti`;
-        if (tila.tapa !== "kaksin") voittaja = tulos === tila.omaVari ? "Sinä voitit! 🎉" : (tila.tapa === "botti" ? "Botti voitti" : "Vastustaja voitti");
+        if (tila.tapa !== "kaksin") voittaja = tulos === tila.omaVari ? "Sinä voitit! 🎉" : (tila.tapa === "botti" ? (onStockfish(tila.taso) && !tila.sfEiToimi ? "Stockfish voitti" : "Botti voitti") : "Vastustaja voitti");
         return `${syy}! ${voittaja}`;
     }
 
@@ -448,7 +468,9 @@
     function pelaajanNimi(v) {
         if (tila.tapa === "kaksin") return VARIN_NIMI[v];
         if (v === tila.omaVari) return "Sinä";
-        return tila.tapa === "botti" ? `Botti (${TASON_NIMI[tila.taso]})` : "Vastustaja";
+        if (tila.tapa !== "botti") return "Vastustaja";
+        if (tila.sfEiToimi) return "Botti (Vaikea – Stockfish ei latautunut)";
+        return onStockfish(tila.taso) ? TASON_NIMI[tila.taso] : `Botti (${TASON_NIMI[tila.taso]})`;
     }
 
     function paivitaKellot() {
@@ -476,7 +498,7 @@
         const rivi = $("tilarivi");
         rivi.classList.toggle("loppu", tila.ohi);
         if (tila.ohi) rivi.textContent = tulosTeksti();
-        else if (tila.bottiMiettii) rivi.textContent = "Botti miettii…";
+        else if (tila.bottiMiettii) rivi.textContent = onStockfish(tila.taso) && !tila.sfEiToimi ? "Stockfish miettii…" : "Botti miettii…";
         else {
             let teksti = tila.tapa === "kaksin" ? `${VARIN_NIMI[peli.vuoro]}n vuoro`
                 : (omaVuoro() ? "Sinun vuorosi" : "Vastustajan vuoro");

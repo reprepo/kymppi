@@ -50,15 +50,8 @@ h1 {
     letter-spacing: 0.08em;
     color: #120404;
     -webkit-text-stroke: 2px var(--punainen);
-    text-shadow:
-        0 0 6px rgba(255, 33, 33, 0.9),
-        0 0 20px rgba(255, 0, 0, 0.7),
-        0 0 50px rgba(200, 0, 0, 0.6);
     border-top: 3px solid var(--punainen);
     border-bottom: 3px solid var(--punainen);
-    box-shadow:
-        0 -8px 14px -8px rgba(255, 0, 0, 0.9),
-        0 8px 14px -8px rgba(255, 0, 0, 0.9);
     animation: neon 5s infinite;
 }
 
@@ -68,13 +61,11 @@ h2 {
     font-weight: 400;
     font-size: 32px;
     color: var(--kerma);
-    text-shadow: 0 0 10px rgba(255, 60, 60, 0.6);
 }
 
 p {
     font-size: 30px;
     line-height: 1.2;
-    text-shadow: 0 0 6px rgba(239, 227, 207, 0.35);
 }
 
 /* ---------- Linkit ja napit (vain ne, joilla ei ole omaa tyyliä) ---------- */
@@ -84,7 +75,6 @@ a:not([class]) {
     font-size: 28px;
     text-decoration: none;
     border-bottom: 1px dashed var(--tumma-punainen);
-    text-shadow: 0 0 8px rgba(255, 33, 33, 0.7);
     transition: color 0.2s, text-shadow 0.2s;
 }
 a:not([class]):hover {
@@ -94,15 +84,12 @@ a:not([class]):hover {
 
 button:not([class]) {
     font-family: "VT323", "Courier New", monospace;
-    background: #140505;
     color: var(--punainen);
     border: 2px solid var(--punainen);
     border-radius: 4px;
     text-transform: uppercase;
     letter-spacing: 0.1em;
     text-shadow: 0 0 8px var(--punainen);
-    box-shadow: 0 0 12px rgba(255, 0, 0, 0.5), inset 0 0 12px rgba(255, 0, 0, 0.3);
-    transition: background 0.2s, color 0.2s;
 }
 button:not([class]):hover {
     background: var(--punainen);
@@ -174,6 +161,93 @@ html::after {
         repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.22) 3px 4px),
         radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.75) 100%);
     animation: kuvaputki 0.15s steps(2) infinite;
+}
+
+/* ---------- Syvyys ----------
+   Kaikille elementeille kerroksellisia varjoja: otsikot "pursotetaan" 3D-kirjaimiksi,
+   napit ovat painettavia näppäimiä, kentät upotettu pintaan ja kuvat leijuvat taustan yllä. */
+
+h1 {
+    text-shadow:
+        1px 1px 0 #6e0303,
+        2px 2px 0 #5c0202,
+        3px 3px 0 #4a0101,
+        4px 4px 0 #380101,
+        5px 5px 0 #270000,
+        6px 6px 0 #170000,
+        10px 12px 16px rgba(0, 0, 0, 0.95),
+        0 0 6px rgba(255, 33, 33, 0.9),
+        0 0 20px rgba(255, 0, 0, 0.7),
+        0 0 50px rgba(200, 0, 0, 0.6);
+    box-shadow:
+        0 -8px 14px -8px rgba(255, 0, 0, 0.9),
+        0 8px 14px -8px rgba(255, 0, 0, 0.9),
+        0 24px 30px -18px rgba(0, 0, 0, 0.95);
+}
+
+h2 {
+    text-shadow:
+        1px 1px 0 #5c0202,
+        2px 2px 0 #3a0101,
+        3px 4px 6px rgba(0, 0, 0, 0.9),
+        0 0 10px rgba(255, 60, 60, 0.6);
+}
+
+p {
+    text-shadow:
+        0 2px 2px rgba(0, 0, 0, 0.9),
+        0 0 6px rgba(239, 227, 207, 0.35);
+}
+
+a:not([class]) {
+    text-shadow:
+        1px 2px 0 #3a0000,
+        0 3px 6px rgba(0, 0, 0, 0.9),
+        0 0 8px rgba(255, 33, 33, 0.7);
+}
+
+/* Napit: paksu alareuna ja varjo, painettaessa nappi painuu alas */
+button:not([class]) {
+    background: linear-gradient(to bottom, #2a0909, #0e0202);
+    box-shadow:
+        0 5px 0 #4d0606,
+        0 9px 16px rgba(0, 0, 0, 0.85),
+        0 0 12px rgba(255, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 140, 140, 0.35),
+        inset 0 0 12px rgba(255, 0, 0, 0.3);
+    transition: background 0.2s, color 0.2s, translate 0.1s, box-shadow 0.1s;
+}
+button:not([class]):hover:not(:disabled) {
+    translate: 0 -2px;
+    box-shadow:
+        0 7px 0 #8a0b0b,
+        0 12px 20px rgba(0, 0, 0, 0.85),
+        0 0 18px rgba(255, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 200, 200, 0.6);
+}
+button:not([class]):active:not(:disabled) {
+    translate: 0 4px;
+    box-shadow:
+        0 1px 0 #4d0606,
+        0 2px 4px rgba(0, 0, 0, 0.85),
+        0 0 10px rgba(255, 0, 0, 0.5),
+        inset 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+
+/* Tekstikentät ja valikot upotettuina pintaan */
+select,
+input[type="text"] {
+    box-shadow:
+        inset 0 3px 6px rgba(0, 0, 0, 0.85),
+        inset 0 -1px 0 rgba(255, 80, 80, 0.12),
+        0 1px 0 rgba(255, 80, 80, 0.15);
+}
+
+/* Kuvat leijuvat: tumma pudotusvarjo ja heikko punainen hehku (ei emulaattorin sisällä) */
+img:not(#peli img) {
+    filter:
+        drop-shadow(0 14px 14px rgba(0, 0, 0, 0.85))
+        drop-shadow(0 0 12px rgba(255, 33, 33, 0.25));
 }
 
 /* ---------- Animaatiot ---------- */

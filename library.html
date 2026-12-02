@@ -23,14 +23,23 @@
             border: 2px solid #5a0f0f;
             border-radius: 4px;
             cursor: pointer;
-            transition: border-color 0.15s, box-shadow 0.15s;
+            box-shadow:
+                0 4px 0 #2a0606,
+                0 7px 12px rgba(0, 0, 0, 0.8),
+                inset 0 1px 0 rgba(255, 140, 140, 0.2);
+            transition: border-color 0.15s, box-shadow 0.15s, translate 0.15s;
         }
         .valilehti:hover { border-color: #ff2121; }
+        /* Valittu välilehti on painettu alas */
         .valilehti[aria-selected="true"] {
             background: #ff2121;
             border-color: #ff2121;
             color: black;
-            box-shadow: 0 0 18px rgba(255, 33, 33, 0.7);
+            translate: 0 3px;
+            box-shadow:
+                0 1px 0 #5a0606,
+                0 0 18px rgba(255, 33, 33, 0.7),
+                inset 0 3px 6px rgba(0, 0, 0, 0.35);
         }
         #ohje {
             font-size: 24px;
@@ -55,12 +64,21 @@
             text-align: center;
             font-family: "VT323", "Courier New", monospace;
             font-size: 24px;
+            box-shadow:
+                0 10px 22px rgba(0, 0, 0, 0.85),
+                0 2px 4px rgba(0, 0, 0, 0.6),
+                inset 0 1px 0 rgba(255, 140, 140, 0.15),
+                inset 0 0 30px rgba(0, 0, 0, 0.6);
             transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
         }
         .kortti:hover {
-            transform: translateY(-4px) scale(1.03);
+            transform: translateY(-8px) scale(1.03);
             border-color: #ff2121;
-            box-shadow: 0 0 24px rgba(255, 33, 33, 0.6);
+            box-shadow:
+                0 24px 36px rgba(0, 0, 0, 0.9),
+                0 0 24px rgba(255, 33, 33, 0.6),
+                inset 0 1px 0 rgba(255, 140, 140, 0.3),
+                inset 0 0 30px rgba(0, 0, 0, 0.6);
         }
         .kortti img,
         .kortti .kansi-puuttuu {
@@ -79,8 +97,14 @@
             font-size: 40px;
             color: #120404;
             -webkit-text-stroke: 1px #ff2121;
-            text-shadow: 0 0 12px rgba(255, 33, 33, 0.8);
+            text-shadow:
+                1px 1px 0 #5c0202,
+                2px 2px 0 #3a0101,
+                3px 4px 6px rgba(0, 0, 0, 0.9),
+                0 0 12px rgba(255, 33, 33, 0.8);
             border: 1px dashed #5a0f0f;
+            /* Kannen paikka on upotettu korttiin */
+            box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.8);
         }
         .kortti .tila {
             display: block;
@@ -117,6 +141,7 @@
             width: 100%;
             max-width: 1024px;
             aspect-ratio: 4 / 3;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.9), 0 0 24px rgba(255, 33, 33, 0.3);
         }
         #takaisin {
             font-size: 20px;

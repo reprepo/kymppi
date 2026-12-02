@@ -15,7 +15,8 @@
                 "pollo      pollo      pollo      pollo      teksti     teksti     teksti     teksti     kala       kala       kala       kala"
                 "klikkeri   klikkeri   klikkeri   apinat     apinat     apinat     ugag       ugag       ugag       kapu       kapu       kapu"
                 "library    library    library    library    library    library    nappi      nappi      nappi      nappi      nappi      nappi"
-                "shakki     shakki     shakki     shakki     shakki     shakki     shakki     shakki     shakki     shakki     shakki     shakki";
+                "shakki     shakki     shakki     shakki     shakki     shakki     shakki     shakki     shakki     shakki     shakki     shakki"
+                "dontpress  dontpress  dontpress  dontpress  dontpress  dontpress  dontpress  dontpress  dontpress  dontpress  dontpress  dontpress";
             row-gap: 40px;
             column-gap: 24px;
             max-width: 1100px;
@@ -34,6 +35,7 @@
         .library-nappi   { grid-area: library; }
         #hieno-nappi     { grid-area: nappi; }
         .shakki-nappi    { grid-area: shakki; }
+        #dont-press      { grid-area: dontpress; }
 
         /* Kapealla ruudulla elementit rivitetään keskelle allekkain ja vierekkäin */
         @media (max-width: 800px) {
@@ -63,7 +65,12 @@
             font-family: "Arial Black", sans-serif;
             background: linear-gradient(120deg, #4f2bd6, #c2185b, #ff8f00, #4f2bd6);
             background-size: 300% 300%;
-            box-shadow: 0 6px 0 #2a1470, 0 0 25px rgba(194, 24, 91, 0.7);
+            box-shadow:
+                0 6px 0 #2a1470,
+                0 14px 24px rgba(0, 0, 0, 0.8),
+                0 0 25px rgba(194, 24, 91, 0.7),
+                inset 0 2px 0 rgba(255, 255, 255, 0.35),
+                inset 0 -3px 0 rgba(0, 0, 0, 0.25);
             animation: liukuva-vari 6s linear infinite, hehku 2s ease-in-out infinite alternate;
             transition: transform 0.15s, box-shadow 0.15s;
         }
@@ -81,11 +88,20 @@
         }
         .library-nappi:hover {
             transform: translateY(-4px) scale(1.06);
-            box-shadow: 0 10px 0 #2a1470, 0 0 45px rgba(255, 143, 0, 0.9);
+            box-shadow:
+                0 10px 0 #2a1470,
+                0 22px 34px rgba(0, 0, 0, 0.8),
+                0 0 45px rgba(255, 143, 0, 0.9),
+                inset 0 2px 0 rgba(255, 255, 255, 0.45),
+                inset 0 -3px 0 rgba(0, 0, 0, 0.25);
         }
         .library-nappi:active {
             transform: translateY(4px) scale(0.98);
-            box-shadow: 0 2px 0 #2a1470, 0 0 20px rgba(194, 24, 91, 0.7);
+            box-shadow:
+                0 2px 0 #2a1470,
+                0 4px 8px rgba(0, 0, 0, 0.8),
+                0 0 20px rgba(194, 24, 91, 0.7),
+                inset 0 3px 8px rgba(0, 0, 0, 0.35);
         }
         .library-nappi .ohjain {
             font-size: 44px;
@@ -122,7 +138,10 @@
             width: 14px;
             height: 14px;
             border-radius: 50%;
-            box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.3);
+            box-shadow:
+                inset -2px -2px 0 rgba(0, 0, 0, 0.3),
+                inset 2px 2px 2px rgba(255, 255, 255, 0.55),
+                0 2px 3px rgba(0, 0, 0, 0.5);
         }
         .snes-pallot i:nth-child(1) { background: #2e7dd7; }
         .snes-pallot i:nth-child(2) { background: #2bb24c; }
@@ -150,20 +169,101 @@
             background: #140505;
             border: 3px solid #ff2121;
             border-radius: 6px;
-            box-shadow: 0 0 18px rgba(255, 33, 33, 0.7), inset 0 0 18px rgba(255, 33, 33, 0.35);
-            text-shadow: 0 0 10px #ff2121;
+            box-shadow:
+                0 6px 0 #5a0606,
+                0 12px 22px rgba(0, 0, 0, 0.85),
+                0 0 18px rgba(255, 33, 33, 0.7),
+                inset 0 1px 0 rgba(255, 150, 150, 0.3),
+                inset 0 0 18px rgba(255, 33, 33, 0.35);
+            text-shadow: 0 2px 0 #5a0606, 0 4px 6px rgba(0, 0, 0, 0.9), 0 0 10px #ff2121;
             transition: transform 0.15s, box-shadow 0.15s;
         }
         .shakki-nappi .ratsu {
             font-size: 52px;
             line-height: 1;
+            text-shadow: 0 3px 0 #5a0606, 0 6px 10px rgba(0, 0, 0, 0.9), 0 0 10px #ff2121;
             transition: transform 0.3s;
         }
         .shakki-nappi:hover {
-            transform: scale(1.06);
-            box-shadow: 0 0 40px rgba(255, 33, 33, 0.95), inset 0 0 24px rgba(255, 33, 33, 0.5);
+            transform: translateY(-3px) scale(1.06);
+            box-shadow:
+                0 9px 0 #5a0606,
+                0 20px 32px rgba(0, 0, 0, 0.85),
+                0 0 40px rgba(255, 33, 33, 0.95),
+                inset 0 1px 0 rgba(255, 180, 180, 0.45),
+                inset 0 0 24px rgba(255, 33, 33, 0.5);
+        }
+        .shakki-nappi:active {
+            transform: translateY(4px) scale(0.99);
+            box-shadow:
+                0 2px 0 #5a0606,
+                0 4px 8px rgba(0, 0, 0, 0.85),
+                0 0 18px rgba(255, 33, 33, 0.7),
+                inset 0 3px 10px rgba(0, 0, 0, 0.6);
         }
         .shakki-nappi:hover .ratsu { transform: rotate(-20deg) translateY(-4px); }
+
+        /* "Don't press" -nappi: iso punainen hätänappi keltamustan varoitusreunuksen sisällä */
+        #dont-press {
+            position: relative;
+            width: 230px;
+            height: 230px;
+            margin-bottom: 40px;
+            padding: 0;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            background: repeating-linear-gradient(45deg, #ffd000 0 18px, #111 18px 36px);
+            box-shadow:
+                0 12px 26px rgba(0, 0, 0, 0.85),
+                inset 0 0 0 6px #111;
+        }
+        #dont-press .kupoli {
+            position: absolute;
+            inset: 26px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            color: #fff;
+            font-family: "Arial Black", sans-serif;
+            font-size: 30px;
+            line-height: 1.05;
+            letter-spacing: 1px;
+            text-shadow: 0 3px 0 #6b0000, 0 0 12px rgba(255, 255, 255, 0.5);
+            background: radial-gradient(circle at 35% 30%, #ff8a8a, #e00000 45%, #8a0000 100%);
+            box-shadow:
+                0 10px 0 #5c0000,
+                0 16px 20px rgba(0, 0, 0, 0.7),
+                0 0 30px rgba(255, 0, 0, 0.8),
+                inset 0 -6px 12px rgba(0, 0, 0, 0.35),
+                inset 0 6px 10px rgba(255, 255, 255, 0.45);
+            transform: translateY(-8px);
+            transition: transform 0.1s, box-shadow 0.1s;
+            animation: halytys 1.2s ease-in-out infinite alternate;
+        }
+        #dont-press .kupoli small {
+            font-size: 13px;
+            letter-spacing: 3px;
+            opacity: 0.85;
+            margin-top: 6px;
+        }
+        #dont-press:hover .kupoli {
+            transform: translateY(-11px) scale(1.04);
+        }
+        #dont-press:active .kupoli {
+            transform: translateY(2px) scale(0.97);
+            box-shadow:
+                0 1px 0 #5c0000,
+                0 3px 6px rgba(0, 0, 0, 0.7),
+                0 0 50px rgba(255, 0, 0, 1),
+                inset 0 6px 14px rgba(0, 0, 0, 0.5);
+        }
+        @keyframes halytys {
+            from { filter: brightness(0.9); }
+            to   { filter: brightness(1.25) drop-shadow(0 0 18px rgba(255, 0, 0, 0.9)); }
+        }
 
         @keyframes liukuva-vari { to { background-position: 300% 0; } }
         @keyframes hehku { to { filter: brightness(1.15); } }
@@ -187,11 +287,17 @@
 
         /* Epilepsiaturvallisuus-kytkin oikeassa alakulmassa.
            Se lisätään <html>-elementtiin eikä <body>:yn, jotta se pysyy paikallaan efektien aikana. */
-        .turva-kytkin {
+        .kytkimet {
             position: fixed;
             right: 16px;
             bottom: 16px;
             z-index: 10003;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+        .turva-kytkin {
             display: flex;
             align-items: center;
             gap: 12px;
@@ -199,7 +305,10 @@
             background: rgba(10, 3, 3, 0.92);
             border: 2px solid #3dff6e;
             border-radius: 8px;
-            box-shadow: 0 0 14px rgba(61, 255, 110, 0.5);
+            box-shadow:
+                0 8px 20px rgba(0, 0, 0, 0.8),
+                0 0 14px rgba(61, 255, 110, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
             color: #efe3cf;
             font-family: "VT323", "Courier New", monospace;
             font-size: 22px;
@@ -219,6 +328,7 @@
             height: 28px;
             border-radius: 14px;
             background: #3dff6e;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.12);
             transition: background 0.2s;
         }
         .turva-kytkin .liuku::after {
@@ -229,7 +339,8 @@
             width: 22px;
             height: 22px;
             border-radius: 50%;
-            background: white;
+            background: radial-gradient(circle at 35% 30%, #fff 0 40%, #cfcfcf 100%);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
             transition: left 0.2s;
         }
         .turva-kytkin input:not(:checked) ~ .liuku { background: #ff2121; }
@@ -237,13 +348,43 @@
         .turva-kytkin input:focus-visible ~ .liuku { outline: 2px solid white; outline-offset: 3px; }
         .turva-kytkin:has(input:not(:checked)) {
             border-color: #ff2121;
-            box-shadow: 0 0 18px rgba(255, 33, 33, 0.8);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.8), 0 0 18px rgba(255, 33, 33, 0.8);
+        }
+        /* Vaarallinen tila: PÄÄLLÄ = vaarallinen. Liuku liikkuu samaan suuntaan kuin
+           turvakytkimessä: turvallinen = nuppi oikealla, vaarallinen = nuppi vasemmalla */
+        .vaara-kytkin input:not(:checked) ~ .liuku { background: #555; }
+        .vaara-kytkin input:checked ~ .liuku { background: #b000ff; }
+        .vaara-kytkin input:not(:checked) ~ .liuku::after { left: 31px; }
+        .vaara-kytkin input:checked ~ .liuku::after { left: 3px; }
+        .vaara-kytkin:has(input:not(:checked)) {
+            border-color: #555;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.8);
+        }
+        .vaara-kytkin:has(input:checked) {
+            border-color: #b000ff;
+            animation: vaara-hehku 1s ease-in-out infinite alternate;
+        }
+        /* 10x-tila: kultainen kytkin, nuppi oikealla = päällä */
+        .kymppi-kytkin input:not(:checked) ~ .liuku { background: #555; }
+        .kymppi-kytkin input:checked ~ .liuku { background: #ffd23f; }
+        .kymppi-kytkin:has(input:not(:checked)) {
+            border-color: #555;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.8);
+        }
+        .kymppi-kytkin:has(input:checked) {
+            border-color: #ffd23f;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.8), 0 0 18px rgba(255, 210, 63, 0.8);
+        }
+        @keyframes vaara-hehku {
+            from { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.8), 0 0 8px rgba(176, 0, 255, 0.5); }
+            to   { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.8), 0 0 28px rgba(176, 0, 255, 1); }
         }
 
         /* Jos käyttäjä on pyytänyt vähemmän liikettä, animaatiot pois */
         @media (prefers-reduced-motion: reduce) {
             #hieno-nappi:hover { animation: none; }
             .library-nappi,.library-nappi::before, .library-nappi * { animation: none !important; }
+            #dont-press .kupoli { animation: none; }
         }
     </style>
 </head>
@@ -276,6 +417,20 @@
     <span>Shakki</span>
 </a>
 
+<button id="dont-press" type="button" aria-label="Don't press">
+    <span class="kupoli">DON'T<br>PRESS<small>ÄLÄ PAINA</small></span>
+</button>
+<script>
+    // "Don't press": soittaa Enriquen ja avaa Nakbox-asentimen uuteen välilehteen
+    document.getElementById("dont-press").addEventListener("click", () => {
+        // enrique-kova.mp3 = myinstantsin enrique-meme_w31dx9R.mp3 vahvistettuna n. +12 dB (selain ei anna volumea yli 1.0)
+        const enrique = new Audio("enrique-kova.mp3");
+        enrique.volume = 1;
+        enrique.play().catch(() => {});
+        window.open("https://github.com/reprepo/Nakbox-Installer", "_blank", "noopener");
+    });
+</script>
+
 <button id="hieno-nappi" style="font-size:30px; padding:10px 20px; cursor:pointer;">Hieno nappi</button>
 
 <script>
@@ -303,6 +458,8 @@
 
     // Kaikki efektien ajastimet kirjataan, jotta ne voi perua, kun turvallisuuskytkin laitetaan päälle
     const ajastimet = new Set();
+    // Efektien omat siivousfunktiot (esim. muutettujen tekstien palautus), ajetaan pysaytaKaikki():ssa
+    const siivoukset = new Set();
     const ajasta = (toiminto, ms) => {
         const id = setTimeout(() => { ajastimet.delete(id); toiminto(); }, ms);
         ajastimet.add(id);
@@ -838,21 +995,41 @@
     }
 
     // ================= Epilepsiaturvallisuus-kytkin =================
-    const kytkin = document.createElement("label");
-    kytkin.className = "turva-kytkin";
-    kytkin.innerHTML = `
-        <input type="checkbox" role="switch" checked>
-        <span class="turva-teksti"></span>
-        <span class="liuku"></span>`;
-    document.documentElement.appendChild(kytkin);
-    const turvaValinta = kytkin.querySelector("input");
-    const turvaTeksti = kytkin.querySelector(".turva-teksti");
+    const kytkimet = document.createElement("div");
+    kytkimet.className = "kytkimet";
+    kytkimet.innerHTML = `
+        <label class="turva-kytkin kymppi-kytkin">
+            <input type="checkbox" role="switch">
+            <span class="turva-teksti"></span>
+            <span class="liuku"></span>
+        </label>
+        <label class="turva-kytkin vaara-kytkin">
+            <input type="checkbox" role="switch">
+            <span class="turva-teksti"></span>
+            <span class="liuku"></span>
+        </label>
+        <label class="turva-kytkin">
+            <input type="checkbox" role="switch" checked>
+            <span class="turva-teksti"></span>
+            <span class="liuku"></span>
+        </label>`;
+    document.documentElement.appendChild(kytkimet);
+    const [kymppiValinta, vaaraValinta, turvaValinta] = kytkimet.querySelectorAll("input");
+    const [kymppiTeksti, vaaraTeksti, turvaTeksti] = kytkimet.querySelectorAll(".turva-teksti");
+    const kymppi = () => kymppiValinta.checked;
     const turvallinen = () => turvaValinta.checked;
+    const vaarallinen = () => vaaraValinta.checked;
 
     function paivitaKytkin() {
         turvaTeksti.textContent = turvallinen()
             ? "🛡️ Epilepsiaturvallisuus: PÄÄLLÄ"
             : "☠️ Epilepsiaturvallisuus: POIS";
+        vaaraTeksti.textContent = vaarallinen()
+            ? "💀 Vaarallinen tila: PÄÄLLÄ (Esc pysäyttää)"
+            : "😇 Vaarallinen tila: POIS";
+        kymppiTeksti.textContent = kymppi()
+            ? "🔟 Efektit x10: PÄÄLLÄ"
+            : "1️⃣ Efektit x10: POIS";
     }
     paivitaKytkin();
 
@@ -860,6 +1037,8 @@
     function pysaytaKaikki() {
         for (const id of ajastimet) clearTimeout(id);
         ajastimet.clear();
+        for (const siivoa of [...siivoukset]) siivoa();
+        siivoukset.clear();
         for (const a of document.getAnimations()) {
             if (!(a instanceof CSSAnimation) && !(a instanceof CSSTransition)) a.cancel();
         }
@@ -881,6 +1060,27 @@
             pysaytaKaikki();
         }
         paivitaKytkin();
+    });
+
+    vaaraValinta.addEventListener("change", () => {
+        if (vaarallinen()) {
+            const varmasti = confirm(
+                "💀 VAARALLINEN TILA\n\n" +
+                "Hieno nappi alkaa hajottaa sivua: elementit sulavat, romahtavat ja imeytyvät mustaan aukkoon, " +
+                "ruudulle tulee valevirheikkunoita, nappi karkaa hiirtä ja äänet ovat kovia.\n\n" +
+                "Esc-näppäin pysäyttää kaiken. Laitetaanko päälle?");
+            if (!varmasti) vaaraValinta.checked = false;
+        } else {
+            pysaytaKaikki();
+        }
+        paivitaKytkin();
+    });
+
+    kymppiValinta.addEventListener("change", paivitaKytkin);
+
+    // Esc pysäyttää kaikki efektit ja äänet heti
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape") pysaytaKaikki();
     });
 
     // ================= Napin painallus =================
@@ -932,13 +1132,25 @@
         for (const efekti of ajettavat) efekti.aja(voima);
     }
 
-    nappi.addEventListener("click", () => {
-        // Nopeat peräkkäiset painallukset kasvattavat kombo-laskuria ja efektien voimaa
-        const nyt = performance.now();
-        kombo = nyt - edellinenPainallus < 1500 ? kombo + 1 : 1;
-        edellinenPainallus = nyt;
+    // Vaarallinen tila: aina yksi vaarallinen efekti (vaarallisetEfektit, hullut-efektit.js)
+    // + normaali painallus sen päälle. Turvallisuussäännöt pätevät edelleen, jos turvakytkin on päällä.
+    function vaarallinenPainallus(nyt) {
+        const voima = 2 + Math.min(kombo - 1, 10) * 0.4; // 2 ... 6
+        const saaVilkkua = !turvallinen() || nyt - edellinenVilkku > 1000;
+        const efekti = satunnainen(vaarallisetEfektit.filter(e => saaVilkkua || !e.vilkkuu));
+        if (efekti.vilkkuu) edellinenVilkku = nyt;
+        efekti.aja(voima);
+        if (turvallinen()) turvallinenPainallus(nyt, Math.min(voima, 3));
+        else hulluPainallus(voima);
+        tarise(nappi, voima, 600);
+    }
 
-        if (turvallinen()) {
+    // Yksi efektikierros nykyisen tilan mukaan
+    function painallus() {
+        const nyt = performance.now();
+        if (vaarallinen()) {
+            vaarallinenPainallus(nyt);
+        } else if (turvallinen()) {
             const voima = 1 + Math.min(kombo - 1, 8) * 0.25; // 1 ... 3
             turvallinenPainallus(nyt, voima);
             tarise(nappi, 0.5 * voima, 400);
@@ -947,7 +1159,24 @@
             hulluPainallus(voima);
             tarise(nappi, voima, 600);
         }
+    }
+
+    nappi.addEventListener("click", () => {
+        // Nopeat peräkkäiset painallukset kasvattavat kombo-laskuria ja efektien voimaa
+        const nyt = performance.now();
+        kombo = nyt - edellinenPainallus < 1500 ? kombo + 1 : 1;
+        edellinenPainallus = nyt;
+
+        painallus();
+        // 10x-tila: 9 kierrosta lisää 0,1 s välein. Jokainen kierros tarkistaa välähdysrajan
+        // omalla ajallaan, joten turvallisessa tilassa välähdyksiä on edelleen korkeintaan 1/s.
+        if (kymppi()) {
+            huuto("x10!!!", "#ffd23f");
+            for (let i = 1; i < 10; i++) ajasta(painallus, i * 100);
+        }
     });
 </script>
+<!-- 20 lisäefektiä epilepsiatilaan ja 20 vaaralliseen tilaan -->
+<script src="hullut-efektit.js"></script>
 </body>
 </html>
